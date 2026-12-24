@@ -50,6 +50,16 @@ def leer_numero(formulario, campo, etiqueta, decimales):
     return valor
 
 
+def leer_cantidad(formulario, etiqueta, unidad_medida):
+    """Devuelve la cantidad en milesimas. Debe ser mayor que cero y acorde a la unidad."""
+    cantidad_mil = leer_numero(formulario, "cantidad", etiqueta, 3)
+    if cantidad_mil <= 0:
+        raise DatosInvalidos(f"{etiqueta} debe ser mayor que cero.")
+    if unidad_medida in UNIDADES_ENTERAS and cantidad_mil % 1000 != 0:
+        raise DatosInvalidos(f"{etiqueta} debe ser un numero entero de {unidad_medida}.")
+    return cantidad_mil
+
+
 def leer_fecha(formulario, campo, etiqueta):
     """Convierte DD/MM/AAAA a AAAA-MM-DD, o devuelve None si esta vacia."""
     texto = leer_opcional(formulario, campo)
@@ -96,12 +106,7 @@ def validar_producto_nuevo(formulario, productos):
 
 def validar_entrada(formulario, unidad_medida):
     """Revisa los datos del movimiento y los devuelve listos para el modelo."""
-    cantidad_mil = leer_numero(formulario, "cantidad", "Cantidad de entrada", 3)
-    if cantidad_mil <= 0:
-        raise DatosInvalidos("Cantidad de entrada debe ser mayor que cero.")
-    if unidad_medida in UNIDADES_ENTERAS and cantidad_mil % 1000 != 0:
-        raise DatosInvalidos(f"Cantidad de entrada debe ser un numero entero de {unidad_medida}.")
-
+    cantidad_mil = leer_cantidad(formulario, "Cantidad de entrada", unidad_medida)
     costo_unitario_cent = leer_numero(formulario, "costo", "Costo por unidad", 2)
     if costo_unitario_cent < 0:
         raise DatosInvalidos("Costo por unidad no puede ser negativo.")
@@ -136,11 +141,12 @@ def calcular_total(entrada):
     return (entrada["cantidad_mil"] * entrada["costo_unitario_cent"] + 500) // 1000
 
 
-def listar_productos():
+def listar_productos(solo_con_stock=False):
     """Devuelve un diccionario {texto para mostrar: id} para la lista de la vista."""
     return {
         f"{sku} - {nombre} {contenido_neto} (stock: {formatear_cantidad(stock)} {unidad})": producto_id
         for producto_id, sku, nombre, contenido_neto, stock, unidad in Modelo_entrada.obtener_productos()
+        if stock > 0 or not solo_con_stock
     }
 
 
