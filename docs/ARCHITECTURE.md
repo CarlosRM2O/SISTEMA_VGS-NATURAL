@@ -1,0 +1,199 @@
+# ARCHITECTURE — Sistema Local de Control de Inventario (MVP)
+
+**Versión:** 1.0 (propuesta)  
+**Fecha:** 2026-12-23  
+**Documentos relacionados:** [`PRD.md`](PRD.md) (qué hace el sistema) y [`STATE.md`](STATE.md) (avance)
+
+Este documento define cómo se construye el sistema: tecnologías, capas, base de datos y empaquetado.
+
+---
+
+## 1. Decisiones principales
+
+| Tema | Decisión | Motivo |
+| :--- | :--- | :--- |
+| Lenguaje | Python 3 | Es el que ya usa el proyecto. |
+| Arquitectura | MVC: `Modelo`, `Vista`, `Controlador` | Es la estructura actual. |
+| Interfaz | Tkinter | Viene con el instalador de Python para Windows. |
+| Base de datos | **SQLite, en lugar de MySQL (por confirmar)** | Es un archivo local y no requiere instalar un servidor. |
+| Empaquetado | PyInstaller | Incluye Python y las librerías en la aplicación. |
+| Salidas | Solo por venta | Acordado por Carlos y Leonardo el 2026-12-23. |
+| PDF del corte | Por definir en su módulo | La entrada de productos no lo necesita. |
+
+### Por qué SQLite
+
+El instalador no debe tener dependencias. Con MySQL, la computadora de la fábrica necesitaría además XAMPP o MariaDB instalado y encendido.
+
+| | SQLite | MySQL con XAMPP |
+| :--- | :--- | :--- |
+| Instalación en la fábrica | Solo la aplicación | La aplicación y un servidor |
+| Módulo de Python | `sqlite3`, incluido en Python | `mysql-connector-python`, se instala aparte |
+| Respaldo | Un solo archivo | Exportación con `mysqldump` |
+| Transacciones | Sí | Sí |
+| Varias computadoras en red | No es adecuado | Sí |
+
+El PRD deja la red local para la Fase 2. Si llega ese momento, el cambio de motor se concentra en la carpeta `Modelo`.
+
+**Qué cambia en el código actual:** `conector()` conserva su nombre, pero abre el archivo de SQLite. El resto de la estructura se mantiene.
+
+---
+
+## 2. Capas
+
+```text
+Usuario
+   |
+ Vista  ------>  Controlador  ------>  Modelo  ------>  inventario.db
+(Tkinter)       (reglas)              (SQL)            (SQLite)
+```
+
+| Capa | Hace | No hace |
+| :--- | :--- | :--- |
+| `Vista` | Ventanas, formularios, botones y mensajes | SQL ni reglas de negocio |
+| `Controlador` | Valida datos, convierte unidades y coordina Vista y Modelo | SQL ni ventanas |
+| `Modelo` | Consultas, transacciones y conexión | Mostrar mensajes al usuario |
+
+Equivalencia con los nombres del PRD: Interfaz es `Vista`, Servicios es `Controlador` y Repositorio es `Modelo`.
+
+### Archivos
+
+| Archivo | Estado | Contenido |
+| :--- | :--- | :--- |
+| `main.py` | Existe | Punto de entrada; abre la ventana principal |
+| `Modelo/database.py` | Existe | `conector()` |
+| `Modelo/esquema.sql` | Por crear | Las tablas de la sección 3 |
+| `Modelo/Modelo_entrada.py` | Vacío | SQL de las entradas |
+| `Controlador/Controlador_entrada.py` | Vacío | Validaciones de las entradas |
+| `Vista/Vista_entrada.py` | Vacío | Formulario y comprobante |
+
+Cada módulo nuevo sigue el mismo patrón: `Modelo_x.py`, `Controlador_x.py` y `Vista_x.py`.
+
+---
+
+## 3. Base de datos
+
+### Reglas de almacenamiento
+
+- **Dinero en centavos y cantidades en milésimas, como enteros.** SQLite no tiene un tipo decimal exacto. $150.50 se guarda como `15050` y 10.5 kg como `10500`. Los sufijos `_cent` y `_mil` lo indican. El Controlador hace la conversión.
+- **Fecha y hora automáticas.** Las pone la base con la hora local de la computadora.
+- **Claves foráneas activas.** SQLite las trae apagadas; `conector()` debe ejecutar `PRAGMA foreign_keys = ON` en cada conexión.
+- **Duplicados con acentos.** La base no distingue mayúsculas de minúsculas, excepto en letras acentuadas: `Proteína` y `PROTEÍNA` serían distintos. El Controlador debe compararlos antes de guardar.
+
+### Tablas
+
+| Tabla | Contenido |
+| :--- | :--- |
+| `productos` | Catálogo y stock actual |
+| `movimientos` | Entradas, salidas y ajustes (kardex) |
+| `proveedores` | De quién llega la mercancía |
+| `distribuidores` | A quién se vende |
+| `cortes` | Cortes diarios |
+| `configuracion` | Hash del PIN |
+
+```sql
+CREATE TABLE productos (
+    id                INTEGER PRIMARY KEY,
+    sku               TEXT    NOT NULL COLLATE NOCASE UNIQUE,
+    nombre            TEXT    NOT NULL COLLATE NOCASE,
+    contenido_neto    TEXT    NOT NULL COLLATE NOCASE,
+    tipo_item         TEXT    NOT NULL DEFAULT 'PRODUCTO_TERMINADO'
+                      CHECK (tipo_item IN ('PRODUCTO_TERMINADO', 'MATERIA_PRIMA', 'EMPAQUE_INSUMO')),
+    unidad_medida     TEXT    NOT NULL DEFAULT 'pza',
+    stock_actual_mil  INTEGER NOT NULL DEFAULT 0 CHECK (stock_actual_mil >= 0),
+    stock_minimo_mil  INTEGER CHECK (stock_minimo_mil >= 0),
+    descripcion       TEXT,
+    activo            INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1)),
+    UNIQUE (nombre, contenido_neto)
+) STRICT;
+
+CREATE TABLE proveedores (
+    id       INTEGER PRIMARY KEY,
+    nombre   TEXT    NOT NULL,
+    contacto TEXT,
+    telefono TEXT,
+    notas    TEXT,
+    activo   INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1))
+) STRICT;
+
+CREATE TABLE distribuidores (
+    id       INTEGER PRIMARY KEY,
+    nombre   TEXT    NOT NULL,
+    contacto TEXT,
+    telefono TEXT,
+    notas    TEXT,
+    activo   INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1))
+) STRICT;
+
+CREATE TABLE cortes (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    fecha_hora TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+) STRICT;
+
+CREATE TABLE configuracion (
+    id       INTEGER PRIMARY KEY CHECK (id = 1),
+    pin_hash TEXT    NOT NULL
+) STRICT;
+
+CREATE TABLE movimientos (
+    folio                INTEGER PRIMARY KEY AUTOINCREMENT,
+    tipo_movimiento      TEXT    NOT NULL
+                         CHECK (tipo_movimiento IN ('ENTRADA', 'SALIDA', 'AJUSTE_POSITIVO', 'AJUSTE_NEGATIVO')),
+    producto_id          INTEGER NOT NULL REFERENCES productos(id),
+    cantidad_mil         INTEGER NOT NULL CHECK (cantidad_mil > 0),
+    costo_unitario_cent  INTEGER CHECK (costo_unitario_cent >= 0),
+    stock_anterior_mil   INTEGER NOT NULL,
+    stock_resultante_mil INTEGER NOT NULL CHECK (stock_resultante_mil >= 0),
+    fecha_hora           TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
+    proveedor_id         INTEGER REFERENCES proveedores(id),
+    distribuidor_id      INTEGER REFERENCES distribuidores(id),
+    lote                 TEXT,
+    fecha_caducidad      TEXT,
+    motivo_notas         TEXT,
+    corte_id             INTEGER REFERENCES cortes(id),
+    CHECK (tipo_movimiento <> 'ENTRADA' OR costo_unitario_cent IS NOT NULL),
+    CHECK (tipo_movimiento NOT LIKE 'AJUSTE%' OR length(trim(coalesce(motivo_notas, ''))) > 0)
+) STRICT;
+```
+
+El folio, el contenido neto y el costo por unidad cubren lo que pidió Carlos. SKU, tipo de ítem, unidad, lote, caducidad y corte cubren el PRD.
+
+---
+
+## 4. Flujo de una entrada
+
+1. La Vista recoge los datos y se los pasa al Controlador.
+2. El Controlador valida: campos completos, cantidad mayor que cero, costo sin negativos y producto no duplicado.
+3. El Modelo abre una transacción con `BEGIN IMMEDIATE`.
+4. Dentro de ella guarda el producto si es nuevo, lee el stock, actualiza el stock e inserta el movimiento.
+5. Si todo sale bien hace `commit()`. Si algo falla hace `rollback()` y nada cambia.
+6. El Controlador recibe el folio y la Vista muestra el comprobante.
+
+Las salidas y los ajustes seguirán el mismo flujo.
+
+### Reglas que siempre se cumplen
+
+- El stock solo cambia junto con un movimiento, en la misma transacción.
+- Un movimiento guardado no se edita ni se borra. Los errores se corrigen con un ajuste y su motivo.
+- Una salida es siempre una venta. Se rechaza si supera el stock disponible.
+- Todo valor llega al SQL como parámetro (`?`), nunca unido al texto de la consulta.
+
+---
+
+## 5. Instalación en Windows
+
+- PyInstaller genera la aplicación con Python incluido. La computadora de la fábrica no necesita Python ni XAMPP.
+- La aplicación se genera en Windows, porque PyInstaller no crea ejecutables para otro sistema operativo.
+- La base se guarda fuera de la carpeta del programa, en `%LOCALAPPDATA%\VGS-NATURAL\inventario.db`. Así, reinstalar la aplicación no borra los datos.
+- En el primer arranque, si el archivo no existe, la aplicación lo crea con `esquema.sql`.
+- Los respaldos usan la función `backup()` de `sqlite3`, que copia la base de forma segura aunque esté abierta.
+
+---
+
+## 6. Pendientes
+
+- [ ] Confirmar el cambio de MySQL a SQLite.
+- [ ] Leonardo: revisar el esquema (BLOCKER-02 de `STATE.md`).
+- [ ] Actualizar en `PRD.md` el tipo `SALIDA`, que todavía permite consumo interno.
+- [ ] Elegir la librería de PDF al llegar al corte diario.
+- [ ] Elegir bcrypt o Argon2 al llegar al PIN.
+- [ ] Probar la aplicación empaquetada en una computadora con Windows sin Python.
