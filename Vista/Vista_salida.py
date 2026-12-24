@@ -2,12 +2,14 @@ import tkinter as tk
 from tkinter import ttk
 
 from Controlador.Controlador_salida import (
+    SIN_DISTRIBUIDOR,
     listar_distribuidores,
     listar_productos_vendibles,
+    listar_salidas,
+    preparar_comprobante_salida,
     procesar_salida,
 )
-
-SIN_DISTRIBUIDOR = "Sin distribuidor"
+from Vista.Vista_entrada import VentanaComprobante, VentanaHistorial
 
 
 class VistaSalida(ttk.Frame):
@@ -44,11 +46,15 @@ class VistaSalida(ttk.Frame):
             campo.grid(row=fila, column=1, sticky="ew", pady=3)
 
     def crear_pie(self):
-        """Crea el mensaje de resultado y el boton."""
+        """Crea el mensaje de resultado y los botones."""
         self.mensaje = ttk.Label(self, wraplength=440)
         self.mensaje.grid(row=1, column=0, sticky="w")
-        self.boton = ttk.Button(self, text="Registrar salida", command=self.registrar)
-        self.boton.grid(row=2, column=0, sticky="e", pady=(12, 0))
+        marco = ttk.Frame(self)
+        marco.grid(row=2, column=0, sticky="e", pady=(12, 0))
+        self.boton_historial = ttk.Button(marco, text="Ver historial", command=self.abrir_historial)
+        self.boton_historial.pack(side="left", padx=(0, 8))
+        self.boton = ttk.Button(marco, text="Registrar salida", command=self.registrar)
+        self.boton.pack(side="left")
 
     def actualizar_productos(self):
         """Vuelve a pedir productos y distribuidores, sin perder lo que estaba elegido."""
@@ -95,3 +101,36 @@ class VistaSalida(ttk.Frame):
             self.actualizar_productos()
         color = "#1b7f3b" if resultado["exito"] else "#b3261e"
         self.mensaje.config(text=resultado["mensaje"], foreground=color)
+        if resultado["exito"]:
+            VentanaComprobanteSalida(self, resultado["folio"])
+
+    def abrir_historial(self):
+        VentanaHistorialSalidas(self)
+
+
+class VentanaComprobanteSalida(VentanaComprobante):
+    """Comprobante de una venta. Hereda la ventana de entradas y cambia los datos."""
+
+    TITULO = "Comprobante de salida"
+
+    def obtener_lineas(self, folio):
+        return preparar_comprobante_salida(folio)
+
+
+class VentanaHistorialSalidas(VentanaHistorial):
+    """Lista todas las ventas. No permite editarlas ni borrarlas."""
+
+    TITULO = "Historial de salidas"
+    COMPROBANTE = VentanaComprobanteSalida
+    COLUMNAS = (
+        ("Folio", 60),
+        ("Fecha y hora", 130),
+        ("Producto", 220),
+        ("Distribuidor", 160),
+        ("Cantidad", 100),
+        ("Costo promedio", 120),
+        ("Costo total", 110),
+    )
+
+    def obtener_filas(self):
+        return listar_salidas()

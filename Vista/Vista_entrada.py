@@ -167,11 +167,16 @@ class VistaEntrada(ttk.Frame):
 
 
 class VentanaComprobante(tk.Toplevel):
-    """Muestra el comprobante de una entrada en una ventana aparte."""
+    """Muestra el comprobante de una entrada en una ventana aparte.
+
+    Las salidas heredan de esta clase y solo cambian el titulo y los datos.
+    """
+
+    TITULO = "Comprobante de entrada"
 
     def __init__(self, padre, folio):
         super().__init__(padre)
-        self.title(f"Comprobante de entrada {folio}")
+        self.title(f"{self.TITULO} {folio}")
         self.resizable(False, False)
         marco = ttk.Frame(self, padding=20)
         marco.pack(fill="both", expand=True)
@@ -179,11 +184,11 @@ class VentanaComprobante(tk.Toplevel):
         ttk.Label(marco, text="VGS-NATURAL", font=("Segoe UI", 14, "bold")).grid(
             row=0, column=0, columnspan=2
         )
-        ttk.Label(marco, text="Comprobante de entrada").grid(
+        ttk.Label(marco, text=self.TITULO).grid(
             row=1, column=0, columnspan=2, pady=(0, 12)
         )
         # enumerate() da el numero de fila junto con cada par (etiqueta, valor).
-        for fila, (etiqueta, valor) in enumerate(preparar_comprobante(folio), start=2):
+        for fila, (etiqueta, valor) in enumerate(self.obtener_lineas(folio), start=2):
             ttk.Label(marco, text=etiqueta).grid(row=fila, column=0, sticky="nw", padx=(0, 24), pady=2)
             ttk.Label(marco, text=valor, wraplength=260).grid(row=fila, column=1, sticky="w", pady=2)
 
@@ -194,10 +199,18 @@ class VentanaComprobante(tk.Toplevel):
         self.bind("<Escape>", lambda evento: self.destroy())
         boton.focus_set()
 
+    def obtener_lineas(self, folio):
+        return preparar_comprobante(folio)
+
 
 class VentanaHistorial(tk.Toplevel):
-    """Lista todas las entradas. No permite editarlas ni borrarlas."""
+    """Lista todas las entradas. No permite editarlas ni borrarlas.
 
+    Las salidas heredan de esta clase y cambian titulo, columnas y datos.
+    """
+
+    TITULO = "Historial de entradas"
+    COMPROBANTE = VentanaComprobante
     COLUMNAS = (
         ("Folio", 60),
         ("Fecha y hora", 130),
@@ -209,7 +222,7 @@ class VentanaHistorial(tk.Toplevel):
 
     def __init__(self, padre):
         super().__init__(padre)
-        self.title("Historial de entradas")
+        self.title(self.TITULO)
         marco = ttk.Frame(self, padding=16)
         marco.pack(fill="both", expand=True)
         marco.rowconfigure(0, weight=1)
@@ -226,18 +239,21 @@ class VentanaHistorial(tk.Toplevel):
         barra.grid(row=0, column=1, sticky="ns")
         self.tabla.config(yscrollcommand=barra.set)
 
-        for entrada in listar_entradas():
+        for movimiento in self.obtener_filas():
             # El folio identifica la fila, para saber cual selecciono el usuario.
-            self.tabla.insert("", "end", iid=str(entrada[0]), values=entrada)
+            self.tabla.insert("", "end", iid=str(movimiento[0]), values=movimiento)
 
         self.boton = ttk.Button(marco, text="Ver comprobante", command=self.ver_comprobante)
         self.boton.grid(row=1, column=0, columnspan=2, sticky="e", pady=(12, 0))
         self.tabla.bind("<Double-1>", lambda evento: self.ver_comprobante())
 
+    def obtener_filas(self):
+        return listar_entradas()
+
     def ver_comprobante(self):
         seleccion = self.tabla.selection()
         if seleccion:
-            VentanaComprobante(self, int(seleccion[0]))
+            self.COMPROBANTE(self, int(seleccion[0]))
 
 
 def mostrar_error(tipo, error, traza):
