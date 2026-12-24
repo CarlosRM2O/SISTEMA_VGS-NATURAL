@@ -115,6 +115,19 @@ def validar_entrada(formulario, unidad_medida):
     }
 
 
+def formatear_cantidad(cantidad_mil):
+    """Convierte milesimas a texto sin ceros sobrantes: 10500 da "10.5"."""
+    return f"{cantidad_mil // 1000}.{cantidad_mil % 1000:03d}".rstrip("0").rstrip(".")
+
+
+def listar_productos():
+    """Devuelve un diccionario {texto para mostrar: id} para la lista de la vista."""
+    return {
+        f"{sku} - {nombre} {contenido_neto} (stock: {formatear_cantidad(stock)} {unidad})": producto_id
+        for producto_id, sku, nombre, contenido_neto, stock, unidad in Modelo_entrada.obtener_productos()
+    }
+
+
 def procesar_entrada(formulario):
     """Valida el formulario y registra la entrada. Es la funcion que llama la vista.
 

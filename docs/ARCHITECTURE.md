@@ -59,13 +59,13 @@ Equivalencia con los nombres del PRD: Interfaz es `Vista`, Servicios es `Control
 
 | Archivo | Estado | Contenido |
 | :--- | :--- | :--- |
-| `main.py` | Existe | Punto de entrada; abre la ventana principal |
-| `Modelo/database.py` | Existe | `conector()`, `crear_tablas()` y `obtener_tablas()` |
+| `main.py` | Existe | Punto de entrada; crea las tablas y abre la ventana |
+| `Modelo/database.py` | Existe | `conector()` y `crear_tablas()` |
 | `Modelo/esquema.sql` | Existe | Las tablas de la sección 3 |
 | `Modelo/Modelo_entrada.py` | Existe | SQL y transacción de las entradas |
 | `pruebas/` | Existe | Pruebas de cada capa, con una base temporal |
 | `Controlador/Controlador_entrada.py` | Existe | Validaciones de las entradas |
-| `Vista/Vista_entrada.py` | Vacío | Formulario y comprobante |
+| `Vista/Vista_entrada.py` | Existe | Formulario; falta el comprobante |
 
 Cada módulo nuevo sigue el mismo patrón: `Modelo_x.py`, `Controlador_x.py` y `Vista_x.py`.
 

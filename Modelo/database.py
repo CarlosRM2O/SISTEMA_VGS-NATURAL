@@ -30,19 +30,3 @@ def crear_tablas():
         conexion.executescript(esquema)
     finally:
         conexion.close()
-
-
-def obtener_tablas():
-    """Devuelve una lista con los nombres de las tablas."""
-    conexion = conector()
-    try:
-        filas = conexion.execute(
-            "SELECT name FROM sqlite_master "
-            "WHERE type = 'table' AND name NOT LIKE 'sqlite_%' "
-            "ORDER BY name"
-        ).fetchall()
-    finally:
-        conexion.close()
-
-    # Cada fila es una tupla, por ejemplo ("productos",). Tomamos el primer valor.
-    return [fila[0] for fila in filas]
