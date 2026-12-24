@@ -47,8 +47,8 @@
   - [x] Conexión con SQLite y tablas (probado en Windows).
   - [x] Modelo: producto, stock y movimiento en una sola transacción (probado en Windows).
   - [x] Controlador: validaciones y mensajes (probado en Windows).
-  - [x] Ventana en Tkinter (probada en Linux; falta confirmarla en Windows).
-  - [ ] Comprobante de entrada e historial.
+  - [x] Ventana en Tkinter (probado en Windows).
+  - [ ] Comprobante de entrada e historial (programado; falta confirmarlo en Windows).
 - [ ] Implementar flujo de Salidas (selector de distribuidor y bloqueo de stock negativo).
 - [ ] Implementar flujo de Ajustes (motivo obligatorio, sin edición ni borrado de registros previos).
 - [ ] Implementar pantalla de Historial / Kardex con filtros por fecha, tipo, producto y distribuidor.
@@ -91,6 +91,7 @@ Lo más reciente va arriba. Cada cambio en el repositorio agrega una línea.
 
 | Fecha | Cambio | Dónde |
 | :--- | :--- | :--- |
+| 2026-12-23 | Comprobante en pantalla e historial de entradas, con su prueba. | `Modelo_entrada.py`, `Controlador_entrada.py`, `Vista_entrada.py`, `pruebas/` |
 | 2026-12-23 | Se pone al día este archivo y se agrega el registro de cambios. | `docs/STATE.md` |
 | 2026-12-23 | Ventana para registrar entradas; `main.py` la abre. | `Vista/Vista_entrada.py`, `main.py` |
 | 2026-12-23 | Validaciones y mensajes de las entradas. | `Controlador/Controlador_entrada.py` |

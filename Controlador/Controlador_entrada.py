@@ -120,6 +120,22 @@ def formatear_cantidad(cantidad_mil):
     return f"{cantidad_mil // 1000}.{cantidad_mil % 1000:03d}".rstrip("0").rstrip(".")
 
 
+def formatear_dinero(centavos):
+    """Convierte centavos a texto: 150050 da "$1,500.50"."""
+    return f"${centavos // 100:,}.{centavos % 100:02d}"
+
+
+def formatear_fecha(texto, formato_guardado, formato_visible):
+    """Cambia el formato de una fecha guardada en la base de datos."""
+    return datetime.strptime(texto, formato_guardado).strftime(formato_visible)
+
+
+def calcular_total(entrada):
+    """Devuelve cantidad por costo en centavos, redondeado al centavo mas cercano."""
+    # La cantidad esta en milesimas, por eso se divide entre 1000. Sumar 500 redondea.
+    return (entrada["cantidad_mil"] * entrada["costo_unitario_cent"] + 500) // 1000
+
+
 def listar_productos():
     """Devuelve un diccionario {texto para mostrar: id} para la lista de la vista."""
     return {
@@ -162,3 +178,47 @@ def procesar_entrada(formulario):
         return {"exito": False, "mensaje": f"No se pudo guardar la entrada: {error}", "folio": None}
 
     return {"exito": True, "mensaje": f"Entrada registrada con el folio {folio}.", "folio": folio}
+
+
+def listar_entradas():
+    """Devuelve las filas del historial listas para mostrar. El folio va primero."""
+    return [
+        (
+            entrada["folio"],
+            formatear_fecha(entrada["fecha_hora"], "%Y-%m-%d %H:%M:%S", "%d/%m/%Y %H:%M"),
+            f"{entrada['nombre']} {entrada['contenido_neto']}",
+            f"{formatear_cantidad(entrada['cantidad_mil'])} {entrada['unidad_medida']}",
+            formatear_dinero(entrada["costo_unitario_cent"]),
+            formatear_dinero(calcular_total(entrada)),
+        )
+        for entrada in Modelo_entrada.obtener_entradas()
+    ]
+
+
+def preparar_comprobante(folio):
+    """Devuelve el comprobante como una lista de pares (etiqueta, valor)."""
+    entrada = Modelo_entrada.obtener_entrada(folio)
+    if entrada is None:
+        raise ValueError(f"No existe una entrada con el folio {folio}.")
+
+    unidad = entrada["unidad_medida"]
+    lineas = [
+        ("Folio", str(entrada["folio"])),
+        ("Fecha y hora", formatear_fecha(entrada["fecha_hora"], "%Y-%m-%d %H:%M:%S", "%d/%m/%Y %H:%M:%S")),
+        ("SKU", entrada["sku"]),
+        ("Producto", entrada["nombre"]),
+        ("Contenido neto", entrada["contenido_neto"]),
+        ("Cantidad de entrada", f"{formatear_cantidad(entrada['cantidad_mil'])} {unidad}"),
+        ("Costo por unidad", formatear_dinero(entrada["costo_unitario_cent"])),
+        ("Total", formatear_dinero(calcular_total(entrada))),
+        ("Stock anterior", f"{formatear_cantidad(entrada['stock_anterior_mil'])} {unidad}"),
+        ("Stock actualizado", f"{formatear_cantidad(entrada['stock_resultante_mil'])} {unidad}"),
+    ]
+    # Los datos opcionales solo aparecen si se capturaron.
+    if entrada["lote"]:
+        lineas.append(("Lote", entrada["lote"]))
+    if entrada["fecha_caducidad"]:
+        lineas.append(("Caducidad", formatear_fecha(entrada["fecha_caducidad"], "%Y-%m-%d", "%d/%m/%Y")))
+    if entrada["motivo_notas"]:
+        lineas.append(("Notas", entrada["motivo_notas"]))
+    return lineas
