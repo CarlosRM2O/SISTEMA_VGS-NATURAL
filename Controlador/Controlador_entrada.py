@@ -7,8 +7,9 @@ from Modelo import Modelo_entrada
 
 TIPOS_ITEM = ("PRODUCTO_TERMINADO", "MATERIA_PRIMA", "EMPAQUE_INSUMO")
 # Unidades del contenido neto: lo que trae cada producto, por ejemplo 1 kg o 60 pza.
-UNIDADES = ("pza", "caja", "frasco", "kg", "g", "L", "ml")
+UNIDADES = ("pza", "frasco", "kg", "g", "L", "ml")
 # De estas unidades no puede entrar una fraccion, por ejemplo 2.5 frascos.
+# "caja" ya no se ofrece, pero puede estar en productos registrados antes.
 UNIDADES_ENTERAS = ("pza", "frasco", "caja")
 MAXIMO = 999_999_999
 

@@ -45,6 +45,7 @@ def main():
     probar("Contenido sin numero", otro | {"contenido_neto": "300 g"}, False, "Contenido neto debe ser un numero")
     probar("Contenido cero", otro | {"contenido_neto": "0"}, False, "Contenido neto debe ser mayor")
     probar("Contenido sin unidad", otro | {"unidad_contenido": ""}, False, "Selecciona la unidad")
+    probar("Contenido en cajas", otro | {"unidad_contenido": "caja"}, False, "Selecciona la unidad")
     probar("Cantidad vacia", otro | {"cantidad": ""}, False, "Falta completar: Cantidad")
     probar("Cantidad cero", otro | {"cantidad": "0"}, False, "mayor que cero")
     probar("Cantidad negativa", otro | {"cantidad": "-5"}, False, "mayor que cero")

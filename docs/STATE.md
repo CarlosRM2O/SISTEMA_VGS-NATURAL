@@ -86,7 +86,8 @@
 | 2026-12-23 | El costo se captura por unidad en cada entrada. | Permite calcular el total y el valor del inventario. |
 | 2026-12-23 | Cantidades en milésimas y dinero en centavos, como enteros. | SQLite no tiene un decimal exacto; así no hay errores de redondeo. |
 | 2026-12-23 | Pza, frasco y caja solo aceptan cantidades enteras. | Evita capturas como 2.5 frascos. |
-| 2026-12-23 | El contenido neto se captura como número y unidad (pza, caja, frasco, kg, g, L, ml), sin pedir aparte la unidad de medida. El stock se cuenta por piezas, y la materia prima en la unidad de su contenido. | Pedido por Carlos: dos campos de unidad confundían al usuario. `unidad_medida` se sigue guardando; la elige el sistema. |
+| 2026-12-23 | No se usa «caja» como unidad. | Decisión de Carlos: el sistema tendría que saber cuántas unidades caben en cada caja. |
+| 2026-12-23 | El contenido neto se captura como número y unidad (pza, frasco, kg, g, L, ml), sin pedir aparte la unidad de medida. El stock se cuenta por piezas, y la materia prima en la unidad de su contenido. | Pedido por Carlos: dos campos de unidad confundían al usuario. `unidad_medida` se sigue guardando; la elige el sistema. |
 | 2026-12-23 | Cada salida guarda el costo promedio del producto, calculado por el sistema; no se captura precio de venta. | Basta para el valor del inventario y respeta el alcance del PRD. |
 | 2026-12-23 | Usar Argon2 (`argon2-cffi`) para el hash del PIN único y menú lateral con 8 módulos (incluyendo Proveedores). | Seguridad sin guardar PIN en texto plano y acceso directo a todos los catálogos desde la ventana principal. |
 
@@ -98,6 +99,7 @@ Lo más reciente va arriba. Cada cambio en el repositorio agrega una línea.
 
 | Fecha | Cambio | Dónde |
 | :--- | :--- | :--- |
+| 2026-12-23 | Se quita «caja» de las unidades del contenido neto. | `Controlador_entrada.py`, `pruebas/probar_controlador_entrada.py` |
 | 2026-12-23 | Contenido neto con su unidad al lado; se quita «Unidad de medida» del formulario. | `Controlador_entrada.py`, `Vista_entrada.py`, `pruebas/` |
 | 2026-12-23 | Módulo de salidas terminado: Carlos lo confirmó en Windows. | `docs/STATE.md` |
 | 2026-12-23 | Comprobante e historial de salidas, con su prueba; reutilizan las ventanas de entradas. | `Modelo_salida.py`, `Controlador_salida.py`, `Vista_salida.py`, `Vista_entrada.py`, `pruebas/probar_comprobante_salida.py` |
