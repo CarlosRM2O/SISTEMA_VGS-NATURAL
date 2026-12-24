@@ -51,8 +51,8 @@
   - [x] Comprobante de entrada e historial (probado en Windows).
 - [ ] Implementar flujo de Salidas (selector de distribuidor y bloqueo de stock negativo).
   - [x] Modelo: resta de stock, bloqueo de stock negativo y costo promedio (probado en Windows).
-  - [ ] Controlador: validaciones y mensajes (programado; falta confirmarlo en Windows).
-  - [ ] Ventana dentro del menú principal.
+  - [x] Controlador: validaciones y mensajes (probado en Windows).
+  - [ ] Ventana dentro del menú principal (programada; falta confirmarla en Windows).
   - [ ] Comprobante e historial de salidas.
 - [ ] Implementar flujo de Ajustes (motivo obligatorio, sin edición ni borrado de registros previos).
 - [ ] Implementar pantalla de Historial / Kardex con filtros por fecha, tipo, producto y distribuidor.
@@ -97,6 +97,7 @@ Lo más reciente va arriba. Cada cambio en el repositorio agrega una línea.
 
 | Fecha | Cambio | Dónde |
 | :--- | :--- | :--- |
+| 2026-12-23 | Ventana de salidas en el menú principal; se recupera el aviso de errores inesperados y la lista de entradas conserva el producto elegido cuando cambia el stock. | `Vista/Vista_salida.py`, `Vista/Vista_principal.py`, `Vista/Vista_entrada.py` |
 | 2026-12-23 | Controlador de salidas: valida la venta y avisa cuánto stock hay; la revisión de cantidades se comparte con entradas. | `Controlador/Controlador_salida.py`, `Controlador/Controlador_entrada.py`, `Modelo/Modelo_salida.py`, `pruebas/probar_controlador_salida.py` |
 | 2026-12-23 | Modelo de salidas: resta el stock en una transacción y rechaza ventas mayores al stock, con su prueba. | `Modelo/Modelo_salida.py`, `pruebas/probar_modelo_salida.py` |
 | 2026-12-23 | Módulo de entradas terminado: Carlos confirmó el comprobante y el historial en Windows. | `docs/STATE.md` |

@@ -119,8 +119,12 @@ class VistaEntrada(ttk.Frame):
 
     def actualizar_productos(self):
         """Vuelve a pedir los productos al controlador para mostrar el stock actual."""
+        elegido = self.productos.get(self.producto.get())
         self.productos = listar_productos()
         self.lista_productos.config(values=list(self.productos))
+        # El texto incluye el stock y pudo cambiar: se vuelve a elegir el producto por su id.
+        textos = [texto for texto, producto_id in self.productos.items() if producto_id == elegido]
+        self.producto.set(textos[0] if textos else "")
 
     def limpiar(self):
         """Vacia el formulario para capturar otra entrada."""
