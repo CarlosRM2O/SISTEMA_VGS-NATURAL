@@ -2,8 +2,8 @@
 
 **Última actualización:** 2026-12-23  
 **Fecha límite de entrega:** 2027-01-05  
-**Fase actual:** Fase 0 — Alineación y Contratos  
-**Estado general:** En progreso (esperando `ARCHITECTURE.md` y esquema de BD del socio)
+**Fase actual:** Fase 2 — módulo de entradas, adelantado por decisión de Carlos  
+**Estado general:** En progreso (entradas en `main`; falta que Leo revise `ARCHITECTURE.md` y el esquema)
 
 ---
 
@@ -16,14 +16,15 @@
 
 ## 2. Bloqueos y Puntos de Sincronización Activos
 
-- [ ] **BLOCKER-01:** Recibir `ARCHITECTURE.md` del socio (stack elegido para UI local Windows, motor de BD y librería de generación PDF).
-- [ ] **BLOCKER-02:** Validar que el esquema de BD del socio incluya:
+- [x] **BLOCKER-01:** Recibir `ARCHITECTURE.md` del socio (stack elegido para UI local Windows, motor de BD y librería de generación PDF). *Entregado el 2026-12-23; la librería de PDF se elegirá en el corte diario.*
+- [ ] **BLOCKER-02:** Validar que el esquema de BD del socio incluya (*ya está en `Modelo/esquema.sql`; falta la revisión de Leo*):
   - Tabla de configuración local con `pin_hash` único (sin tabla de usuarios/operadores en MVP).
   - `productos.tipo_item` (`PRODUCTO_TERMINADO`, `MATERIA_PRIMA`, `EMPAQUE_INSUMO`) y `unidad_medida`.
   - `movimientos.cantidad` con tipo decimal/numeric (para soportar materia prima en kg/g/L).
   - `movimientos.fecha_hora`, `stock_anterior`, `stock_resultante`, `lote` (opcional) y `fecha_caducidad` (opcional).
   - `movimientos.corte_id` nullable para agrupar movimientos ya cerrados en un corte.
-- [ ] **DECISIÓN-01:** Confirmar con el socio el método de empaquetado para Windows (ejecutable/instalador standalone sin dependencias manuales).
+- [x] **DECISIÓN-01:** Confirmar con el socio el método de empaquetado para Windows (ejecutable/instalador standalone sin dependencias manuales). *PyInstaller con SQLite.*
+- [ ] **PENDIENTE-01 (Leo):** Quitar de `PRD.md` la salida por consumo interno; las salidas son solo por venta.
 
 ---
 
@@ -34,7 +35,7 @@
 - [x] Inicializar y actualizar `STATE.md`.
 - [ ] Recibir y revisar `ARCHITECTURE.md` y esquema de BD del socio.
 - [ ] Definir contrato de servicios/endpoints entre UI y lógica de negocio.
-- [ ] Configurar repositorio Git y estructura de carpetas base.
+- [x] Configurar repositorio Git y estructura de carpetas base.
 
 ### Fase 1: Acceso y Catálogos (26 – 27 dic)
 - [ ] Implementar pantalla de desbloqueo con PIN único de 4 dígitos (almacenado con hash) y opción de cambio de PIN en Configuración.
@@ -43,6 +44,11 @@
 
 ### Fase 2: Kardex Inmutable y Trazabilidad (28 – 29 dic)
 - [ ] Implementar flujo de Entradas (actualización atómica de stock y registro automático de fecha/hora).
+  - [x] Conexión con SQLite y tablas (probado en Windows).
+  - [x] Modelo: producto, stock y movimiento en una sola transacción (probado en Windows).
+  - [x] Controlador: validaciones y mensajes (probado en Windows).
+  - [x] Ventana en Tkinter (probada en Linux; falta confirmarla en Windows).
+  - [ ] Comprobante de entrada e historial.
 - [ ] Implementar flujo de Salidas (selector de distribuidor y bloqueo de stock negativo).
 - [ ] Implementar flujo de Ajustes (motivo obligatorio, sin edición ni borrado de registros previos).
 - [ ] Implementar pantalla de Historial / Kardex con filtros por fecha, tipo, producto y distribuidor.
@@ -70,3 +76,26 @@
 | 2026-12-23 | Soportar `PRODUCTO_TERMINADO` y `MATERIA_PRIMA` desde el esquema inicial con cantidades decimales y `lote`/`caducidad` opcionales. | El cliente prioriza producto terminado hoy, pero requiere flexibilidad sin rehacer la BD mañana. |
 | 2026-12-23 | Salida de corte exclusivamente en PDF guardado localmente (impresión vía diálogo de Windows). | Se desconoce el modelo de impresora de la fábrica; PDF garantiza compatibilidad universal. |
 | 2026-12-23 | Corte basado en movimientos pendientes desde el último corte (`corte_id IS NULL`). | Evita pérdida o duplicidad de registros si cierran después de medianoche o hacen más de un corte al día. |
+| 2026-12-23 | SQLite en lugar de MySQL con XAMPP. | Permite un instalador sin dependencias; la base es un solo archivo local. |
+| 2026-12-23 | Interfaz en Tkinter y empaquetado con PyInstaller. | Tkinter viene con Python, y PyInstaller incluye Python en la aplicación. |
+| 2026-12-23 | Las salidas son solo por venta. | Acordado por Carlos y Leo. |
+| 2026-12-23 | El costo se captura por unidad en cada entrada. | Permite calcular el total y el valor del inventario. |
+| 2026-12-23 | Cantidades en milésimas y dinero en centavos, como enteros. | SQLite no tiene un decimal exacto; así no hay errores de redondeo. |
+| 2026-12-23 | Pza, frasco y caja solo aceptan cantidades enteras. | Evita capturas como 2.5 frascos. |
+
+---
+
+## 5. Registro de Cambios
+
+Lo más reciente va arriba. Cada cambio en el repositorio agrega una línea.
+
+| Fecha | Cambio | Dónde |
+| :--- | :--- | :--- |
+| 2026-12-23 | Se pone al día este archivo y se agrega el registro de cambios. | `docs/STATE.md` |
+| 2026-12-23 | Ventana para registrar entradas; `main.py` la abre. | `Vista/Vista_entrada.py`, `main.py` |
+| 2026-12-23 | Validaciones y mensajes de las entradas. | `Controlador/Controlador_entrada.py` |
+| 2026-12-23 | Registro de entradas en una transacción. | `Modelo/Modelo_entrada.py` |
+| 2026-12-23 | Pruebas de cada capa con una base temporal. | `pruebas/` |
+| 2026-12-23 | Conexión con SQLite y seis tablas. | `Modelo/database.py`, `Modelo/esquema.sql` |
+| 2026-12-23 | Se deja de versionar `__pycache__`. | `.gitignore` |
+| 2026-12-23 | Documento de arquitectura. | `docs/ARCHITECTURE.md` |
