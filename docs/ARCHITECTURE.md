@@ -62,7 +62,8 @@ Equivalencia con los nombres del PRD: Interfaz es `Vista`, Servicios es `Control
 | `main.py` | Existe | Punto de entrada; abre la ventana principal |
 | `Modelo/database.py` | Existe | `conector()`, `crear_tablas()` y `obtener_tablas()` |
 | `Modelo/esquema.sql` | Existe | Las tablas de la sección 3 |
-| `Modelo/Modelo_entrada.py` | Vacío | SQL de las entradas |
+| `Modelo/Modelo_entrada.py` | Existe | SQL y transacción de las entradas |
+| `pruebas/` | Existe | Pruebas de cada capa, con una base temporal |
 | `Controlador/Controlador_entrada.py` | Vacío | Validaciones de las entradas |
 | `Vista/Vista_entrada.py` | Vacío | Formulario y comprobante |
 
