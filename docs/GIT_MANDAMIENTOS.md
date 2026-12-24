@@ -48,7 +48,6 @@
    python -m pruebas.probar_modelo_pin
    python -m pruebas.probar_controlador_pin
    ```
-   *(Ajusta el comando según el módulo que hayas tocado, y actualiza `docs/STATE.md` si corresponde.)*
 5. Guarda tus cambios en la rama corta:
    ```powershell
    git add <archivos-que-modificaste>
