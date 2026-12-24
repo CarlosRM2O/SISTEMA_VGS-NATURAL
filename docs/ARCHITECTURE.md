@@ -64,7 +64,7 @@ Equivalencia con los nombres del PRD: Interfaz es `Vista`, Servicios es `Control
 | `Modelo/esquema.sql` | Existe | Las tablas de la sección 3 |
 | `Modelo/Modelo_entrada.py` | Existe | SQL y transacción de las entradas |
 | `pruebas/` | Existe | Pruebas de cada capa, con una base temporal |
-| `Controlador/Controlador_entrada.py` | Vacío | Validaciones de las entradas |
+| `Controlador/Controlador_entrada.py` | Existe | Validaciones de las entradas |
 | `Vista/Vista_entrada.py` | Vacío | Formulario y comprobante |
 
 Cada módulo nuevo sigue el mismo patrón: `Modelo_x.py`, `Controlador_x.py` y `Vista_x.py`.
@@ -78,7 +78,7 @@ Cada módulo nuevo sigue el mismo patrón: `Modelo_x.py`, `Controlador_x.py` y `
 - **Dinero en centavos y cantidades en milésimas, como enteros.** SQLite no tiene un tipo decimal exacto. $150.50 se guarda como `15050` y 10.5 kg como `10500`. Los sufijos `_cent` y `_mil` lo indican. El Controlador hace la conversión.
 - **Fecha y hora automáticas.** Las pone la base con la hora local de la computadora.
 - **Claves foráneas activas.** SQLite las trae apagadas; `conector()` ejecuta `PRAGMA foreign_keys = ON` en cada conexión.
-- **Duplicados con acentos.** La base no distingue mayúsculas de minúsculas, excepto en letras acentuadas: `Proteína` y `PROTEÍNA` serían distintos. El Controlador debe compararlos antes de guardar.
+- **Duplicados con acentos.** La base no distingue mayúsculas de minúsculas, excepto en letras acentuadas: `Proteína` y `PROTEÍNA` serían distintos. El Controlador los compara sin acentos antes de guardar.
 
 ### Tablas
 

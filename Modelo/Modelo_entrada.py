@@ -2,11 +2,14 @@ from Modelo.database import conector
 
 
 def obtener_productos():
-    """Devuelve los productos activos como tuplas (id, sku, nombre, contenido_neto, stock_actual_mil)."""
+    """Devuelve los productos activos.
+
+    Cada uno es una tupla: (id, sku, nombre, contenido_neto, stock_actual_mil, unidad_medida).
+    """
     conexion = conector()
     try:
         return conexion.execute(
-            "SELECT id, sku, nombre, contenido_neto, stock_actual_mil "
+            "SELECT id, sku, nombre, contenido_neto, stock_actual_mil, unidad_medida "
             "FROM productos WHERE activo = 1 ORDER BY nombre, contenido_neto"
         ).fetchall()
     finally:
