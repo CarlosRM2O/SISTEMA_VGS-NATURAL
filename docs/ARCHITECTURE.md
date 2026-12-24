@@ -72,6 +72,7 @@ Equivalencia con los nombres del PRD: Interfaz es `Vista`, Servicios es `Control
 | `Controlador/Controlador_salida.py` | Existe | Validaciones de las salidas |
 | `Controlador/Controlador_pin.py` | Existe | Validaciones y verificación Argon2 del PIN |
 | `Vista/Vista_entrada.py` | Existe | Formulario, comprobante e historial |
+| `Vista/Vista_salida.py` | Existe | Formulario de ventas; falta el comprobante |
 | `Vista/Vista_pin.py` | Existe | Pantallas de PIN inicial, desbloqueo y cambio de PIN |
 | `Vista/Vista_principal.py` | Existe | Ventana principal con menú lateral y botón de bloqueo |
 

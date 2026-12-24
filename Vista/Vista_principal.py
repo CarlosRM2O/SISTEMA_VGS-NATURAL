@@ -1,8 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
 
-from Vista.Vista_entrada import VistaEntrada
+from Vista.Vista_entrada import VistaEntrada, mostrar_error
 from Vista.Vista_pin import VistaConfiguracionPin, VistaPin
+from Vista.Vista_salida import VistaSalida
 
 SECCIONES = (
     ("entradas", "Entradas"),
@@ -111,6 +112,8 @@ class VistaPrincipal(ttk.Frame):
         if clave not in self.vistas:
             if clave == "entradas":
                 self.vistas[clave] = VistaEntrada(self.area_contenido)
+            elif clave == "salidas":
+                self.vistas[clave] = VistaSalida(self.area_contenido)
             elif clave == "configuracion":
                 self.vistas[clave] = VistaConfiguracionPin(self.area_contenido)
             else:
@@ -124,7 +127,7 @@ class VistaPrincipal(ttk.Frame):
             self.vistas[self.seccion_activa].grid_remove()
 
         vista = self._obtener_vista(clave)
-        if clave == "entradas":
+        if clave in ("entradas", "salidas"):
             vista.actualizar_productos()
         vista.grid(row=0, column=0, sticky="nsew")
         self.seccion_activa = clave
@@ -144,6 +147,7 @@ class Aplicacion:
         self.ventana.title("VGS-NATURAL - Sistema de Inventario")
         self.ventana.geometry("880x580")
         self.ventana.minsize(780, 520)
+        self.ventana.report_callback_exception = mostrar_error
         self.vista_actual = None
 
     def _cambiar_vista(self, nueva_vista):
