@@ -65,6 +65,7 @@ Equivalencia con los nombres del PRD: Interfaz es `Vista`, Servicios es `Control
 | `Modelo/database.py` | Existe | `conector()` y `crear_tablas()` |
 | `Modelo/esquema.sql` | Existe | Las tablas de la sección 3 |
 | `Modelo/Modelo_entrada.py` | Existe | SQL y transacción de las entradas |
+| `Modelo/Modelo_salida.py` | Existe | SQL y transacción de las salidas, con el costo promedio |
 | `Modelo/Modelo_pin.py` | Existe | Lectura y guardado del hash de PIN en `configuracion` |
 | `pruebas/` | Existe | Pruebas de cada capa, con una base temporal |
 | `Controlador/Controlador_entrada.py` | Existe | Validaciones de las entradas |
@@ -182,6 +183,7 @@ Las salidas y los ajustes seguirán el mismo flujo.
 ### Reglas que siempre se cumplen
 
 - El stock solo cambia junto con un movimiento, en la misma transacción.
+- Cada salida guarda el costo promedio del stock que había en ese momento. Los ajustes deberán guardar también su costo, porque cuentan para ese promedio.
 - Un movimiento guardado no se edita ni se borra. Los errores se corrigen con un ajuste y su motivo.
 - Una salida es siempre una venta. Se rechaza si supera el stock disponible.
 - Todo valor llega al SQL como parámetro (`?`), nunca unido al texto de la consulta.

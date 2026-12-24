@@ -1,0 +1,85 @@
+from Modelo.database import conector
+
+
+class StockInsuficiente(Exception):
+    """La cantidad pedida supera el stock. Guarda cuanto hay disponible."""
+
+    def __init__(self, disponible_mil):
+        super().__init__("No hay stock suficiente.")
+        self.disponible_mil = disponible_mil
+
+
+def calcular_costo_promedio(conexion, producto_id, stock_mil):
+    """Devuelve el costo promedio por unidad, en centavos, del stock que hay ahora.
+
+    Ejemplo: 10 frascos a $100 y 10 a $200 valen $3,000; el promedio es $150.
+    """
+    # Suma lo que valio cada entrada y resta lo que valio cada salida. Solo cuenta
+    # desde la ultima vez que el stock llego a cero: lo anterior ya se vendio.
+    valor = conexion.execute(
+        "SELECT SUM(CASE WHEN stock_resultante_mil > stock_anterior_mil "
+        "THEN cantidad_mil * costo_unitario_cent "
+        "ELSE -cantidad_mil * costo_unitario_cent END) "
+        "FROM movimientos WHERE producto_id = ? AND folio > ("
+        "SELECT COALESCE(MAX(folio), 0) FROM movimientos "
+        "WHERE producto_id = ? AND stock_resultante_mil = 0)",
+        (producto_id, producto_id),
+    ).fetchone()[0]
+
+    # Sumar la mitad del divisor antes de dividir redondea al centavo mas cercano.
+    promedio = (int(valor) + stock_mil // 2) // stock_mil
+    # Los redondeos anteriores pueden dejar un residuo minimo por debajo de cero.
+    return max(promedio, 0)
+
+
+def registrar_salida(producto_id, salida):
+    """Registra una venta completa y devuelve su folio.
+
+    Resta el stock y guarda el movimiento juntos. Si algo falla no se guarda nada.
+    """
+    conexion = conector()
+    try:
+        # IMMEDIATE evita que otra operacion cambie el stock mientras se revisa.
+        conexion.execute("BEGIN IMMEDIATE")
+
+        fila = conexion.execute(
+            "SELECT stock_actual_mil FROM productos WHERE id = ? AND activo = 1",
+            (producto_id,),
+        ).fetchone()
+        if fila is None:
+            raise ValueError("El producto no existe o esta desactivado.")
+
+        stock_anterior = fila[0]
+        if salida["cantidad_mil"] > stock_anterior:
+            raise StockInsuficiente(stock_anterior)
+
+        stock_resultante = stock_anterior - salida["cantidad_mil"]
+        costo_unitario_cent = calcular_costo_promedio(conexion, producto_id, stock_anterior)
+
+        conexion.execute(
+            "UPDATE productos SET stock_actual_mil = ? WHERE id = ?",
+            (stock_resultante, producto_id),
+        )
+        # La base de datos pone sola el folio y la fecha_hora.
+        cursor = conexion.execute(
+            "INSERT INTO movimientos (tipo_movimiento, producto_id, cantidad_mil, "
+            "costo_unitario_cent, stock_anterior_mil, stock_resultante_mil, "
+            "distribuidor_id, motivo_notas) "
+            "VALUES ('SALIDA', ?, ?, ?, ?, ?, ?, ?)",
+            (
+                producto_id,
+                salida["cantidad_mil"],
+                costo_unitario_cent,
+                stock_anterior,
+                stock_resultante,
+                salida.get("distribuidor_id"),
+                salida.get("motivo_notas"),
+            ),
+        )
+        conexion.commit()
+        return cursor.lastrowid
+    except Exception:
+        conexion.rollback()
+        raise
+    finally:
+        conexion.close()

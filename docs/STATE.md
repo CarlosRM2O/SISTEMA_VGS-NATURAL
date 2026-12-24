@@ -39,7 +39,7 @@
 
 ### Fase 1: Acceso y Catálogos (26 – 27 dic)
 - [x] Implementar pantalla de desbloqueo con PIN único de 4 dígitos (almacenado con hash Argon2), ventana principal con menú lateral, botón de bloqueo y cambio de PIN en Configuración.
-- [ ] Implementar CRUD + soft-delete de Productos (con tipo de ítem y unidad de medida).
+- [ ] Implementar CRUD + soft-delete de Productos (con tipo de ítem y unidad de medida). *Incluye corregir los datos base de un producto ya registrado (pedido por Carlos).*
 - [ ] Implementar CRUD + soft-delete de Distribuidores.
 
 ### Fase 2: Kardex Inmutable y Trazabilidad (28 – 29 dic)
@@ -50,6 +50,10 @@
   - [x] Ventana en Tkinter (probado en Windows).
   - [x] Comprobante de entrada e historial (probado en Windows).
 - [ ] Implementar flujo de Salidas (selector de distribuidor y bloqueo de stock negativo).
+  - [ ] Modelo: resta de stock, bloqueo de stock negativo y costo promedio (programado; falta confirmarlo en Windows).
+  - [ ] Controlador: validaciones y mensajes.
+  - [ ] Ventana dentro del menú principal.
+  - [ ] Comprobante e historial de salidas.
 - [ ] Implementar flujo de Ajustes (motivo obligatorio, sin edición ni borrado de registros previos).
 - [ ] Implementar pantalla de Historial / Kardex con filtros por fecha, tipo, producto y distribuidor.
 
@@ -82,6 +86,7 @@
 | 2026-12-23 | El costo se captura por unidad en cada entrada. | Permite calcular el total y el valor del inventario. |
 | 2026-12-23 | Cantidades en milésimas y dinero en centavos, como enteros. | SQLite no tiene un decimal exacto; así no hay errores de redondeo. |
 | 2026-12-23 | Pza, frasco y caja solo aceptan cantidades enteras. | Evita capturas como 2.5 frascos. |
+| 2026-12-23 | Cada salida guarda el costo promedio del producto, calculado por el sistema; no se captura precio de venta. | Basta para el valor del inventario y respeta el alcance del PRD. |
 | 2026-12-23 | Usar Argon2 (`argon2-cffi`) para el hash del PIN único y menú lateral con 8 módulos (incluyendo Proveedores). | Seguridad sin guardar PIN en texto plano y acceso directo a todos los catálogos desde la ventana principal. |
 
 ---
@@ -92,6 +97,7 @@ Lo más reciente va arriba. Cada cambio en el repositorio agrega una línea.
 
 | Fecha | Cambio | Dónde |
 | :--- | :--- | :--- |
+| 2026-12-23 | Modelo de salidas: resta el stock en una transacción y rechaza ventas mayores al stock, con su prueba. | `Modelo/Modelo_salida.py`, `pruebas/probar_modelo_salida.py` |
 | 2026-12-23 | Módulo de entradas terminado: Carlos confirmó el comprobante y el historial en Windows. | `docs/STATE.md` |
 | 2026-12-23 | Acceso por PIN (Argon2), cambio de PIN, ventana principal con menú lateral y botón de bloqueo; pruebas del módulo. | `Modelo/Modelo_pin.py`, `Controlador/Controlador_pin.py`, `Vista/Vista_pin.py`, `Vista/Vista_principal.py`, `main.py`, `requirements.txt`, `pruebas/` |
 | 2026-12-23 | Comprobante en pantalla e historial de entradas, con su prueba. | `Modelo_entrada.py`, `Controlador_entrada.py`, `Vista_entrada.py`, `pruebas/` |
