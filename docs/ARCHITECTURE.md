@@ -1,6 +1,6 @@
 # ARCHITECTURE — Sistema Local de Control de Inventario (MVP)
 
-**Versión:** 1.0 (propuesta)  
+**Versión:** 1.0  
 **Fecha:** 2026-12-23  
 **Documentos relacionados:** [`PRD.md`](PRD.md) (qué hace el sistema) y [`STATE.md`](STATE.md) (avance)
 
@@ -15,7 +15,7 @@ Este documento define cómo se construye el sistema: tecnologías, capas, base d
 | Lenguaje | Python 3 | Es el que ya usa el proyecto. |
 | Arquitectura | MVC: `Modelo`, `Vista`, `Controlador` | Es la estructura actual. |
 | Interfaz | Tkinter | Viene con el instalador de Python para Windows. |
-| Base de datos | **SQLite, en lugar de MySQL (por confirmar)** | Es un archivo local y no requiere instalar un servidor. |
+| Base de datos | SQLite, en lugar de MySQL | Es un archivo local y no requiere instalar un servidor. |
 | Empaquetado | PyInstaller | Incluye Python y las librerías en la aplicación. |
 | Salidas | Solo por venta | Acordado por Carlos y Leonardo el 2026-12-23. |
 | PDF del corte | Por definir en su módulo | La entrada de productos no lo necesita. |
@@ -34,7 +34,7 @@ El instalador no debe tener dependencias. Con MySQL, la computadora de la fábri
 
 El PRD deja la red local para la Fase 2. Si llega ese momento, el cambio de motor se concentra en la carpeta `Modelo`.
 
-**Qué cambia en el código actual:** `conector()` conserva su nombre, pero abre el archivo de SQLite. El resto de la estructura se mantiene.
+Carlos confirmó el cambio el 2026-12-23.
 
 ---
 
@@ -60,8 +60,8 @@ Equivalencia con los nombres del PRD: Interfaz es `Vista`, Servicios es `Control
 | Archivo | Estado | Contenido |
 | :--- | :--- | :--- |
 | `main.py` | Existe | Punto de entrada; abre la ventana principal |
-| `Modelo/database.py` | Existe | `conector()` |
-| `Modelo/esquema.sql` | Por crear | Las tablas de la sección 3 |
+| `Modelo/database.py` | Existe | `conector()`, `crear_tablas()` y `obtener_tablas()` |
+| `Modelo/esquema.sql` | Existe | Las tablas de la sección 3 |
 | `Modelo/Modelo_entrada.py` | Vacío | SQL de las entradas |
 | `Controlador/Controlador_entrada.py` | Vacío | Validaciones de las entradas |
 | `Vista/Vista_entrada.py` | Vacío | Formulario y comprobante |
@@ -76,7 +76,7 @@ Cada módulo nuevo sigue el mismo patrón: `Modelo_x.py`, `Controlador_x.py` y `
 
 - **Dinero en centavos y cantidades en milésimas, como enteros.** SQLite no tiene un tipo decimal exacto. $150.50 se guarda como `15050` y 10.5 kg como `10500`. Los sufijos `_cent` y `_mil` lo indican. El Controlador hace la conversión.
 - **Fecha y hora automáticas.** Las pone la base con la hora local de la computadora.
-- **Claves foráneas activas.** SQLite las trae apagadas; `conector()` debe ejecutar `PRAGMA foreign_keys = ON` en cada conexión.
+- **Claves foráneas activas.** SQLite las trae apagadas; `conector()` ejecuta `PRAGMA foreign_keys = ON` en cada conexión.
 - **Duplicados con acentos.** La base no distingue mayúsculas de minúsculas, excepto en letras acentuadas: `Proteína` y `PROTEÍNA` serían distintos. El Controlador debe compararlos antes de guardar.
 
 ### Tablas
@@ -90,8 +90,10 @@ Cada módulo nuevo sigue el mismo patrón: `Modelo_x.py`, `Controlador_x.py` y `
 | `cortes` | Cortes diarios |
 | `configuracion` | Hash del PIN |
 
+El esquema vigente es [`Modelo/esquema.sql`](../Modelo/esquema.sql). Esta es su versión 1.0:
+
 ```sql
-CREATE TABLE productos (
+CREATE TABLE IF NOT EXISTS productos (
     id                INTEGER PRIMARY KEY,
     sku               TEXT    NOT NULL COLLATE NOCASE UNIQUE,
     nombre            TEXT    NOT NULL COLLATE NOCASE,
@@ -106,7 +108,7 @@ CREATE TABLE productos (
     UNIQUE (nombre, contenido_neto)
 ) STRICT;
 
-CREATE TABLE proveedores (
+CREATE TABLE IF NOT EXISTS proveedores (
     id       INTEGER PRIMARY KEY,
     nombre   TEXT    NOT NULL,
     contacto TEXT,
@@ -115,7 +117,7 @@ CREATE TABLE proveedores (
     activo   INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1))
 ) STRICT;
 
-CREATE TABLE distribuidores (
+CREATE TABLE IF NOT EXISTS distribuidores (
     id       INTEGER PRIMARY KEY,
     nombre   TEXT    NOT NULL,
     contacto TEXT,
@@ -124,17 +126,17 @@ CREATE TABLE distribuidores (
     activo   INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1))
 ) STRICT;
 
-CREATE TABLE cortes (
+CREATE TABLE IF NOT EXISTS cortes (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     fecha_hora TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
 ) STRICT;
 
-CREATE TABLE configuracion (
+CREATE TABLE IF NOT EXISTS configuracion (
     id       INTEGER PRIMARY KEY CHECK (id = 1),
     pin_hash TEXT    NOT NULL
 ) STRICT;
 
-CREATE TABLE movimientos (
+CREATE TABLE IF NOT EXISTS movimientos (
     folio                INTEGER PRIMARY KEY AUTOINCREMENT,
     tipo_movimiento      TEXT    NOT NULL
                          CHECK (tipo_movimiento IN ('ENTRADA', 'SALIDA', 'AJUSTE_POSITIVO', 'AJUSTE_NEGATIVO')),
@@ -184,14 +186,14 @@ Las salidas y los ajustes seguirán el mismo flujo.
 - PyInstaller genera la aplicación con Python incluido. La computadora de la fábrica no necesita Python ni XAMPP.
 - La aplicación se genera en Windows, porque PyInstaller no crea ejecutables para otro sistema operativo.
 - La base se guarda fuera de la carpeta del programa, en `%LOCALAPPDATA%\VGS-NATURAL\inventario.db`. Así, reinstalar la aplicación no borra los datos.
-- En el primer arranque, si el archivo no existe, la aplicación lo crea con `esquema.sql`.
+- En cada arranque la aplicación ejecuta `esquema.sql`, que crea las tablas que falten y no toca las existentes.
+- PyInstaller debe incluir `Modelo/esquema.sql`, porque no agrega solo los archivos que no son de Python.
 - Los respaldos usan la función `backup()` de `sqlite3`, que copia la base de forma segura aunque esté abierta.
 
 ---
 
 ## 6. Pendientes
 
-- [ ] Confirmar el cambio de MySQL a SQLite.
 - [ ] Leonardo: revisar el esquema (BLOCKER-02 de `STATE.md`).
 - [ ] Actualizar en `PRD.md` el tipo `SALIDA`, que todavía permite consumo interno.
 - [ ] Elegir la librería de PDF al llegar al corte diario.

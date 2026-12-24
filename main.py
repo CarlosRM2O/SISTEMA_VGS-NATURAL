@@ -1,7 +1,11 @@
-from Modelo.database import conector
+import sqlite3
 
-conexion = conector()
+from Modelo.database import RUTA_BASE, crear_tablas, obtener_tablas
 
-if conexion.is_connected():
-    print("Conexion exitosa con Mysql")
-conexion.close()
+try:
+    crear_tablas()
+    print("Conexion exitosa con SQLite")
+    print("Archivo:", RUTA_BASE)
+    print("Tablas:", ", ".join(obtener_tablas()))
+except (sqlite3.Error, OSError) as error:
+    print("No se pudo abrir la base de datos:", error)
