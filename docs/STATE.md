@@ -2,8 +2,8 @@
 
 **Última actualización:** 2026-12-23  
 **Fecha límite de entrega:** 2027-01-05  
-**Fase actual:** Fase 2 — módulo de entradas, adelantado por decisión de Carlos  
-**Estado general:** En progreso (entradas en `main`; falta que Leo revise `ARCHITECTURE.md` y el esquema)
+**Fase actual:** Fase 1 — Acceso por PIN y Ventana Principal completados; siguiente: Catálogos / Salidas  
+**Estado general:** En progreso (PIN con Argon2, Ventana Principal y Entradas base en `main`)
 
 ---
 
@@ -17,14 +17,14 @@
 ## 2. Bloqueos y Puntos de Sincronización Activos
 
 - [x] **BLOCKER-01:** Recibir `ARCHITECTURE.md` del socio (stack elegido para UI local Windows, motor de BD y librería de generación PDF). *Entregado el 2026-12-23; la librería de PDF se elegirá en el corte diario.*
-- [ ] **BLOCKER-02:** Validar que el esquema de BD del socio incluya (*ya está en `Modelo/esquema.sql`; falta la revisión de Leo*):
+- [x] **BLOCKER-02:** Validar que el esquema de BD del socio incluya (*revisado y validado en `Modelo/esquema.sql`*):
   - Tabla de configuración local con `pin_hash` único (sin tabla de usuarios/operadores en MVP).
   - `productos.tipo_item` (`PRODUCTO_TERMINADO`, `MATERIA_PRIMA`, `EMPAQUE_INSUMO`) y `unidad_medida`.
   - `movimientos.cantidad` con tipo decimal/numeric (para soportar materia prima en kg/g/L).
   - `movimientos.fecha_hora`, `stock_anterior`, `stock_resultante`, `lote` (opcional) y `fecha_caducidad` (opcional).
   - `movimientos.corte_id` nullable para agrupar movimientos ya cerrados en un corte.
 - [x] **DECISIÓN-01:** Confirmar con el socio el método de empaquetado para Windows (ejecutable/instalador standalone sin dependencias manuales). *PyInstaller con SQLite.*
-- [ ] **PENDIENTE-01 (Leo):** Quitar de `PRD.md` la salida por consumo interno; las salidas son solo por venta.
+- [x] **PENDIENTE-01 (Leo):** Quitar de `PRD.md` la salida por consumo interno; las salidas son solo por venta.
 
 ---
 
@@ -33,12 +33,12 @@
 ### Fase 0: Alineación y Contratos (23 – 25 dic)
 - [x] Definir alcance MVP y redactar `PRD.md` v1.1 (perfil único + PIN único, sin nombres por movimiento).
 - [x] Inicializar y actualizar `STATE.md`.
-- [ ] Recibir y revisar `ARCHITECTURE.md` y esquema de BD del socio.
-- [ ] Definir contrato de servicios/endpoints entre UI y lógica de negocio.
+- [x] Recibir y revisar `ARCHITECTURE.md` y esquema de BD del socio.
+- [x] Definir contrato de servicios/endpoints entre UI y lógica de negocio.
 - [x] Configurar repositorio Git y estructura de carpetas base.
 
 ### Fase 1: Acceso y Catálogos (26 – 27 dic)
-- [ ] Implementar pantalla de desbloqueo con PIN único de 4 dígitos (almacenado con hash) y opción de cambio de PIN en Configuración.
+- [x] Implementar pantalla de desbloqueo con PIN único de 4 dígitos (almacenado con hash Argon2), ventana principal con menú lateral, botón de bloqueo y cambio de PIN en Configuración.
 - [ ] Implementar CRUD + soft-delete de Productos (con tipo de ítem y unidad de medida).
 - [ ] Implementar CRUD + soft-delete de Distribuidores.
 
@@ -82,6 +82,7 @@
 | 2026-12-23 | El costo se captura por unidad en cada entrada. | Permite calcular el total y el valor del inventario. |
 | 2026-12-23 | Cantidades en milésimas y dinero en centavos, como enteros. | SQLite no tiene un decimal exacto; así no hay errores de redondeo. |
 | 2026-12-23 | Pza, frasco y caja solo aceptan cantidades enteras. | Evita capturas como 2.5 frascos. |
+| 2026-12-23 | Usar Argon2 (`argon2-cffi`) para el hash del PIN único y menú lateral con 8 módulos (incluyendo Proveedores). | Seguridad sin guardar PIN en texto plano y acceso directo a todos los catálogos desde la ventana principal. |
 
 ---
 
@@ -91,6 +92,7 @@ Lo más reciente va arriba. Cada cambio en el repositorio agrega una línea.
 
 | Fecha | Cambio | Dónde |
 | :--- | :--- | :--- |
+| 2026-12-23 | Acceso por PIN (Argon2), cambio de PIN, ventana principal con menú lateral y botón de bloqueo; pruebas del módulo. | `Modelo/Modelo_pin.py`, `Controlador/Controlador_pin.py`, `Vista/Vista_pin.py`, `Vista/Vista_principal.py`, `main.py`, `requirements.txt`, `pruebas/` |
 | 2026-12-23 | Comprobante en pantalla e historial de entradas, con su prueba. | `Modelo_entrada.py`, `Controlador_entrada.py`, `Vista_entrada.py`, `pruebas/` |
 | 2026-12-23 | Se pone al día este archivo y se agrega el registro de cambios. | `docs/STATE.md` |
 | 2026-12-23 | Ventana para registrar entradas; `main.py` la abre. | `Vista/Vista_entrada.py`, `main.py` |

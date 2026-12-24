@@ -17,6 +17,7 @@ Este documento define cómo se construye el sistema: tecnologías, capas, base d
 | Interfaz | Tkinter | Viene con el instalador de Python para Windows. |
 | Base de datos | SQLite, en lugar de MySQL | Es un archivo local y no requiere instalar un servidor. |
 | Empaquetado | PyInstaller | Incluye Python y las librerías en la aplicación. |
+| Hash de PIN | Argon2 (`argon2-cffi`) | Hash seguro y sin guardar el PIN en texto plano. |
 | Salidas | Solo por venta | Acordado por Carlos y Leonardo el 2026-12-23. |
 | PDF del corte | Por definir en su módulo | La entrada de productos no lo necesita. |
 
@@ -59,13 +60,18 @@ Equivalencia con los nombres del PRD: Interfaz es `Vista`, Servicios es `Control
 
 | Archivo | Estado | Contenido |
 | :--- | :--- | :--- |
-| `main.py` | Existe | Punto de entrada; crea las tablas y abre la ventana |
+| `main.py` | Existe | Punto de entrada; crea las tablas y abre la aplicación con PIN |
+| `requirements.txt` | Existe | Dependencias de Python (`argon2-cffi`) |
 | `Modelo/database.py` | Existe | `conector()` y `crear_tablas()` |
 | `Modelo/esquema.sql` | Existe | Las tablas de la sección 3 |
 | `Modelo/Modelo_entrada.py` | Existe | SQL y transacción de las entradas |
+| `Modelo/Modelo_pin.py` | Existe | Lectura y guardado del hash de PIN en `configuracion` |
 | `pruebas/` | Existe | Pruebas de cada capa, con una base temporal |
 | `Controlador/Controlador_entrada.py` | Existe | Validaciones de las entradas |
+| `Controlador/Controlador_pin.py` | Existe | Validaciones y verificación Argon2 del PIN |
 | `Vista/Vista_entrada.py` | Existe | Formulario, comprobante e historial |
+| `Vista/Vista_pin.py` | Existe | Pantallas de PIN inicial, desbloqueo y cambio de PIN |
+| `Vista/Vista_principal.py` | Existe | Ventana principal con menú lateral y botón de bloqueo |
 
 Cada módulo nuevo sigue el mismo patrón: `Modelo_x.py`, `Controlador_x.py` y `Vista_x.py`.
 
@@ -195,8 +201,8 @@ Las salidas y los ajustes seguirán el mismo flujo.
 
 ## 6. Pendientes
 
-- [ ] Leonardo: revisar el esquema (BLOCKER-02 de `STATE.md`).
-- [ ] Actualizar en `PRD.md` el tipo `SALIDA`, que todavía permite consumo interno.
+- [x] Leonardo: revisar el esquema (BLOCKER-02 de `STATE.md`).
+- [x] Actualizar en `PRD.md` el tipo `SALIDA`, que todavía permite consumo interno.
 - [ ] Elegir la librería de PDF al llegar al corte diario.
-- [ ] Elegir bcrypt o Argon2 al llegar al PIN.
+- [x] Elegir bcrypt o Argon2 al llegar al PIN (se eligió Argon2 con `argon2-cffi`).
 - [ ] Probar la aplicación empaquetada en una computadora con Windows sin Python.

@@ -50,7 +50,7 @@ Todos los movimientos se registran de forma inmutable (append-only) y actualizan
 
 - **Tipos de movimiento:**
   - `ENTRADA`: Producción terminada, ingreso de materia prima o devolución.
-  - `SALIDA`: Venta a distribuidor (habilita selector de distribuidor registrado) o consumo interno.
+  - `SALIDA`: Venta a distribuidor (habilita selector de distribuidor registrado)
   - `¿Cómo se registra cada salida?`
   Fecha: __ /__ /__ HORA: __ : __
   - `AJUSTE_POSITIVO` / `AJUSTE_NEGATIVO`: Corrección de errores de captura, mermas, producto dañado o conteo físico (motivo obligatorio).

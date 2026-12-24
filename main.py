@@ -2,7 +2,7 @@ import sqlite3
 from tkinter import messagebox
 
 from Modelo.database import crear_tablas
-from Vista.Vista_entrada import abrir_ventana
+from Vista.Vista_principal import abrir_aplicacion
 
 
 def main():
@@ -11,7 +11,7 @@ def main():
     except (sqlite3.Error, OSError) as error:
         messagebox.showerror("VGS-NATURAL", f"No se pudo abrir la base de datos:\n{error}")
         return
-    abrir_ventana()
+    abrir_aplicacion()
 
 
 # Solo se cumple al ejecutar "python main.py", no cuando otro archivo lo importa.
