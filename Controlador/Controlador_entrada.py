@@ -1,0 +1,164 @@
+import re
+import sqlite3
+import unicodedata
+from datetime import datetime
+
+from Modelo import Modelo_entrada
+
+TIPOS_ITEM = ("PRODUCTO_TERMINADO", "MATERIA_PRIMA", "EMPAQUE_INSUMO")
+UNIDADES = ("pza", "frasco", "caja", "kg", "g", "L")
+# De estas unidades no puede entrar una fraccion, por ejemplo 2.5 frascos.
+UNIDADES_ENTERAS = ("pza", "frasco", "caja")
+MAXIMO = 999_999_999
+
+
+class DatosInvalidos(Exception):
+    """Un dato del formulario no es valido. Su texto es el mensaje para el usuario."""
+
+
+def leer_texto(formulario, campo, etiqueta):
+    """Devuelve un texto obligatorio sin espacios sobrantes."""
+    # split() y join() quitan los espacios de los extremos y los repetidos.
+    texto = " ".join(formulario.get(campo, "").split())
+    if not texto:
+        raise DatosInvalidos(f"Falta completar: {etiqueta}.")
+    return texto
+
+
+def leer_opcional(formulario, campo):
+    """Devuelve el texto, o None si el campo quedo vacio."""
+    return " ".join(formulario.get(campo, "").split()) or None
+
+
+def leer_numero(formulario, campo, etiqueta, decimales):
+    """Convierte un texto a entero escalado: "150.50" con 2 decimales da 15050."""
+    texto = leer_texto(formulario, campo, etiqueta)
+
+    # Acepta un signo, digitos y, si hay punto, mas digitos: 10, 10.5, -3
+    if not re.fullmatch(r"-?[0-9]+(\.[0-9]+)?", texto):
+        raise DatosInvalidos(f"{etiqueta} debe ser un numero, por ejemplo 1500.50, sin comas.")
+
+    # Se trabaja con texto y enteros para no pasar por float y perder exactitud.
+    entero, _, fraccion = texto.partition(".")
+    fraccion = fraccion.rstrip("0")
+    if len(fraccion) > decimales:
+        raise DatosInvalidos(f"{etiqueta} admite como maximo {decimales} decimales.")
+
+    valor = int(entero + fraccion.ljust(decimales, "0"))
+    if abs(valor) > MAXIMO * 10**decimales:
+        raise DatosInvalidos(f"{etiqueta} es demasiado grande.")
+    return valor
+
+
+def leer_fecha(formulario, campo, etiqueta):
+    """Convierte DD/MM/AAAA a AAAA-MM-DD, o devuelve None si esta vacia."""
+    texto = leer_opcional(formulario, campo)
+    if texto is None:
+        return None
+    try:
+        return datetime.strptime(texto, "%d/%m/%Y").strftime("%Y-%m-%d")
+    except ValueError:
+        raise DatosInvalidos(f"{etiqueta} debe ser una fecha DD/MM/AAAA.") from None
+
+
+def normalizar(texto):
+    """Quita acentos y mayusculas para comparar: "PROTEÍNA" y "proteina" quedan iguales."""
+    # NFD separa cada letra de su acento; luego se descartan los acentos ("Mn").
+    separado = unicodedata.normalize("NFD", texto)
+    sin_acentos = "".join(letra for letra in separado if unicodedata.category(letra) != "Mn")
+    return sin_acentos.casefold()
+
+
+def validar_producto_nuevo(formulario, productos):
+    """Revisa los datos de un producto nuevo y los devuelve listos para el modelo."""
+    producto = {
+        "sku": leer_texto(formulario, "sku", "SKU"),
+        "nombre": leer_texto(formulario, "nombre", "Nombre del producto"),
+        "contenido_neto": leer_texto(formulario, "contenido_neto", "Contenido neto"),
+        "tipo_item": formulario.get("tipo_item"),
+        "unidad_medida": formulario.get("unidad_medida"),
+    }
+    if producto["tipo_item"] not in TIPOS_ITEM:
+        raise DatosInvalidos("Selecciona un tipo de item de la lista.")
+    if producto["unidad_medida"] not in UNIDADES:
+        raise DatosInvalidos("Selecciona una unidad de medida de la lista.")
+
+    for _, sku, nombre, contenido_neto, _, _ in productos:
+        if normalizar(sku) == normalizar(producto["sku"]):
+            raise DatosInvalidos(f"El SKU {sku} ya pertenece a {nombre} {contenido_neto}.")
+        if (normalizar(nombre), normalizar(contenido_neto)) == (
+            normalizar(producto["nombre"]),
+            normalizar(producto["contenido_neto"]),
+        ):
+            raise DatosInvalidos(f"{nombre} {contenido_neto} ya existe. Seleccionalo de la lista.")
+    return producto
+
+
+def validar_entrada(formulario, unidad_medida):
+    """Revisa los datos del movimiento y los devuelve listos para el modelo."""
+    cantidad_mil = leer_numero(formulario, "cantidad", "Cantidad de entrada", 3)
+    if cantidad_mil <= 0:
+        raise DatosInvalidos("Cantidad de entrada debe ser mayor que cero.")
+    if unidad_medida in UNIDADES_ENTERAS and cantidad_mil % 1000 != 0:
+        raise DatosInvalidos(f"Cantidad de entrada debe ser un numero entero de {unidad_medida}.")
+
+    costo_unitario_cent = leer_numero(formulario, "costo", "Costo por unidad", 2)
+    if costo_unitario_cent < 0:
+        raise DatosInvalidos("Costo por unidad no puede ser negativo.")
+
+    return {
+        "cantidad_mil": cantidad_mil,
+        "costo_unitario_cent": costo_unitario_cent,
+        "lote": leer_opcional(formulario, "lote"),
+        "fecha_caducidad": leer_fecha(formulario, "fecha_caducidad", "Fecha de caducidad"),
+        "motivo_notas": leer_opcional(formulario, "motivo_notas"),
+    }
+
+
+def formatear_cantidad(cantidad_mil):
+    """Convierte milesimas a texto sin ceros sobrantes: 10500 da "10.5"."""
+    return f"{cantidad_mil // 1000}.{cantidad_mil % 1000:03d}".rstrip("0").rstrip(".")
+
+
+def listar_productos():
+    """Devuelve un diccionario {texto para mostrar: id} para la lista de la vista."""
+    return {
+        f"{sku} - {nombre} {contenido_neto} (stock: {formatear_cantidad(stock)} {unidad})": producto_id
+        for producto_id, sku, nombre, contenido_neto, stock, unidad in Modelo_entrada.obtener_productos()
+    }
+
+
+def procesar_entrada(formulario):
+    """Valida el formulario y registra la entrada. Es la funcion que llama la vista.
+
+    Devuelve un diccionario con "exito", "mensaje" y "folio" (None si hubo error).
+    """
+    try:
+        productos = Modelo_entrada.obtener_productos()
+        producto_id = formulario.get("producto_id")
+
+        if producto_id is None:
+            producto_nuevo = validar_producto_nuevo(formulario, productos)
+            unidad_medida = producto_nuevo["unidad_medida"]
+        else:
+            producto_nuevo = None
+            unidades = {producto[0]: producto[5] for producto in productos}
+            if producto_id not in unidades:
+                raise DatosInvalidos("El producto seleccionado ya no esta disponible.")
+            unidad_medida = unidades[producto_id]
+
+        entrada = validar_entrada(formulario, unidad_medida)
+        folio = Modelo_entrada.registrar_entrada(entrada, producto_id, producto_nuevo)
+    except DatosInvalidos as error:
+        return {"exito": False, "mensaje": str(error), "folio": None}
+    except sqlite3.IntegrityError:
+        # Llega aqui, por ejemplo, si el SKU es de un producto desactivado.
+        return {
+            "exito": False,
+            "mensaje": "La base de datos rechazo la entrada. Revisa si el SKU o el producto ya existen.",
+            "folio": None,
+        }
+    except (sqlite3.Error, OSError, ValueError) as error:
+        return {"exito": False, "mensaje": f"No se pudo guardar la entrada: {error}", "folio": None}
+
+    return {"exito": True, "mensaje": f"Entrada registrada con el folio {folio}.", "folio": folio}

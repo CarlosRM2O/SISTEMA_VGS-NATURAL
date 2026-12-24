@@ -1,7 +1,19 @@
-from Modelo.database import conector
+import sqlite3
+from tkinter import messagebox
 
-conexion = conector()
+from Modelo.database import crear_tablas
+from Vista.Vista_entrada import abrir_ventana
 
-if conexion.is_connected():
-    print("Conexion exitosa con Mysql")
-conexion.close()
+
+def main():
+    try:
+        crear_tablas()
+    except (sqlite3.Error, OSError) as error:
+        messagebox.showerror("VGS-NATURAL", f"No se pudo abrir la base de datos:\n{error}")
+        return
+    abrir_ventana()
+
+
+# Solo se cumple al ejecutar "python main.py", no cuando otro archivo lo importa.
+if __name__ == "__main__":
+    main()

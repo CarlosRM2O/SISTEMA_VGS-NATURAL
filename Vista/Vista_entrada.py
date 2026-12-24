@@ -1,0 +1,156 @@
+import tkinter as tk
+from tkinter import ttk
+
+from Controlador.Controlador_entrada import UNIDADES, listar_productos, procesar_entrada
+
+# Lo que ve el usuario -> lo que guarda la base de datos.
+TIPOS_ITEM = {
+    "Producto terminado": "PRODUCTO_TERMINADO",
+    "Materia prima": "MATERIA_PRIMA",
+    "Empaque o insumo": "EMPAQUE_INSUMO",
+}
+
+
+class VistaEntrada(ttk.Frame):
+    """Formulario para registrar entradas. Solo muestra y recoge datos; no valida."""
+
+    def __init__(self, ventana):
+        super().__init__(ventana, padding=16)
+        self.productos = {}
+        # Un StringVar guarda el texto de un campo: get() lo lee y set() lo cambia.
+        self.modo = tk.StringVar(value="existente")
+        self.producto = tk.StringVar()
+        self.tipo_item = tk.StringVar()
+        self.unidad_medida = tk.StringVar()
+        # Campos de texto libre. La clave es el nombre que espera el controlador.
+        self.campos = {}
+
+        self.crear_selector()
+        self.crear_marco_existente()
+        self.crear_marco_nuevo()
+        self.crear_marco_entrada()
+        self.crear_pie()
+        self.columnconfigure(0, weight=1)
+
+        self.limpiar()
+        self.actualizar_productos()
+        if not self.productos:
+            self.modo.set("nuevo")
+        self.cambiar_modo()
+
+    def crear_selector(self):
+        """Crea los botones para elegir entre producto existente y nuevo."""
+        marco = ttk.Frame(self)
+        marco.grid(row=0, column=0, sticky="w", pady=(0, 8))
+        for texto, valor in (("Producto existente", "existente"), ("Producto nuevo", "nuevo")):
+            # command recibe la funcion SIN parentesis: Tkinter la llama al hacer clic.
+            ttk.Radiobutton(
+                marco, text=texto, value=valor, variable=self.modo, command=self.cambiar_modo
+            ).pack(side="left", padx=(0, 16))
+
+    def crear_marco_existente(self):
+        self.marco_existente = ttk.LabelFrame(self, text="Producto", padding=12)
+        self.marco_existente.grid(row=1, column=0, sticky="ew")
+        self.marco_existente.columnconfigure(0, weight=1)
+        self.lista_productos = ttk.Combobox(
+            self.marco_existente, textvariable=self.producto, state="readonly", width=56
+        )
+        self.lista_productos.grid(row=0, column=0, sticky="ew")
+
+    def crear_marco_nuevo(self):
+        self.marco_nuevo = ttk.LabelFrame(self, text="Producto nuevo", padding=12)
+        self.marco_nuevo.grid(row=1, column=0, sticky="ew")
+        self.marco_nuevo.columnconfigure(1, weight=1)
+        self.crear_campo(self.marco_nuevo, 0, "SKU o código *", "sku")
+        self.crear_campo(self.marco_nuevo, 1, "Nombre del producto *", "nombre")
+        self.crear_campo(self.marco_nuevo, 2, "Contenido neto *", "contenido_neto")
+        self.crear_lista(self.marco_nuevo, 3, "Tipo *", self.tipo_item, list(TIPOS_ITEM))
+        self.crear_lista(self.marco_nuevo, 4, "Unidad de medida *", self.unidad_medida, UNIDADES)
+
+    def crear_marco_entrada(self):
+        marco = ttk.LabelFrame(self, text="Datos de la entrada", padding=12)
+        marco.grid(row=2, column=0, sticky="ew", pady=12)
+        marco.columnconfigure(1, weight=1)
+        self.crear_campo(marco, 0, "Cantidad de entrada *", "cantidad")
+        self.crear_campo(marco, 1, "Costo por unidad ($) *", "costo")
+        self.crear_campo(marco, 2, "Lote", "lote")
+        self.crear_campo(marco, 3, "Caducidad (DD/MM/AAAA)", "fecha_caducidad")
+        self.crear_campo(marco, 4, "Notas", "motivo_notas")
+
+    def crear_pie(self):
+        """Crea el mensaje de resultado y el boton."""
+        self.mensaje = ttk.Label(self, wraplength=440)
+        self.mensaje.grid(row=3, column=0, sticky="w")
+        self.boton = ttk.Button(self, text="Registrar entrada", command=self.registrar)
+        self.boton.grid(row=4, column=0, sticky="e", pady=(12, 0))
+
+    def crear_campo(self, marco, fila, etiqueta, clave):
+        """Crea una etiqueta con su cuadro de texto y lo guarda en self.campos."""
+        self.campos[clave] = tk.StringVar()
+        ttk.Label(marco, text=etiqueta).grid(row=fila, column=0, sticky="w", padx=(0, 12), pady=3)
+        ttk.Entry(marco, textvariable=self.campos[clave]).grid(row=fila, column=1, sticky="ew", pady=3)
+
+    def crear_lista(self, marco, fila, etiqueta, variable, valores):
+        """Crea una etiqueta con una lista desplegable."""
+        ttk.Label(marco, text=etiqueta).grid(row=fila, column=0, sticky="w", padx=(0, 12), pady=3)
+        ttk.Combobox(marco, textvariable=variable, values=valores, state="readonly").grid(
+            row=fila, column=1, sticky="ew", pady=3
+        )
+
+    def cambiar_modo(self):
+        """Muestra solo el marco que corresponde a la opcion elegida."""
+        self.mensaje.config(text="")
+        if self.modo.get() == "nuevo":
+            self.marco_existente.grid_remove()
+            self.marco_nuevo.grid()
+        else:
+            self.marco_nuevo.grid_remove()
+            self.marco_existente.grid()
+
+    def actualizar_productos(self):
+        """Vuelve a pedir los productos al controlador para mostrar el stock actual."""
+        self.productos = listar_productos()
+        self.lista_productos.config(values=list(self.productos))
+
+    def limpiar(self):
+        """Vacia el formulario para capturar otra entrada."""
+        for variable in self.campos.values():
+            variable.set("")
+        self.producto.set("")
+        self.tipo_item.set("Producto terminado")
+        self.unidad_medida.set("pza")
+
+    def leer_formulario(self):
+        """Reune los textos de la ventana en el diccionario que espera el controlador."""
+        formulario = {clave: variable.get() for clave, variable in self.campos.items()}
+        formulario["producto_id"] = None
+        if self.modo.get() == "existente":
+            formulario["producto_id"] = self.productos[self.producto.get()]
+        else:
+            formulario["tipo_item"] = TIPOS_ITEM[self.tipo_item.get()]
+            formulario["unidad_medida"] = self.unidad_medida.get()
+        return formulario
+
+    def mostrar_mensaje(self, texto, exito):
+        self.mensaje.config(text=texto, foreground="#1b7f3b" if exito else "#b3261e")
+
+    def registrar(self):
+        """Se ejecuta al hacer clic en el boton."""
+        if self.modo.get() == "existente" and not self.producto.get():
+            self.mostrar_mensaje("Selecciona un producto de la lista.", exito=False)
+            return
+
+        resultado = procesar_entrada(self.leer_formulario())
+        if resultado["exito"]:
+            self.limpiar()
+            self.actualizar_productos()
+        self.mostrar_mensaje(resultado["mensaje"], resultado["exito"])
+
+
+def abrir_ventana():
+    """Crea la ventana y espera los clics del usuario hasta que la cierre."""
+    ventana = tk.Tk()
+    ventana.title("VGS-NATURAL - Entrada de productos")
+    ventana.resizable(False, False)
+    VistaEntrada(ventana).pack(fill="both", expand=True)
+    ventana.mainloop()
