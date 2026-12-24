@@ -1,4 +1,15 @@
+import sqlite3
+
 from Modelo.database import conector
+
+# JOIN une cada movimiento con los datos de su producto.
+CONSULTA_ENTRADAS = (
+    "SELECT m.folio, m.fecha_hora, p.sku, p.nombre, p.contenido_neto, p.unidad_medida, "
+    "m.cantidad_mil, m.costo_unitario_cent, m.stock_anterior_mil, m.stock_resultante_mil, "
+    "m.lote, m.fecha_caducidad, m.motivo_notas "
+    "FROM movimientos AS m JOIN productos AS p ON p.id = m.producto_id "
+    "WHERE m.tipo_movimiento = 'ENTRADA' "
+)
 
 
 def obtener_productos():
@@ -94,3 +105,26 @@ def registrar_entrada(entrada, producto_id=None, producto_nuevo=None):
         raise
     finally:
         conexion.close()
+
+
+def obtener_entradas():
+    """Devuelve todas las entradas como diccionarios, de la mas reciente a la mas antigua."""
+    conexion = conector()
+    # Con sqlite3.Row cada fila recuerda los nombres de sus columnas.
+    conexion.row_factory = sqlite3.Row
+    try:
+        filas = conexion.execute(CONSULTA_ENTRADAS + "ORDER BY m.folio DESC").fetchall()
+    finally:
+        conexion.close()
+    return [dict(fila) for fila in filas]
+
+
+def obtener_entrada(folio):
+    """Devuelve la entrada con ese folio como diccionario, o None si no existe."""
+    conexion = conector()
+    conexion.row_factory = sqlite3.Row
+    try:
+        fila = conexion.execute(CONSULTA_ENTRADAS + "AND m.folio = ?", (folio,)).fetchone()
+    finally:
+        conexion.close()
+    return dict(fila) if fila else None

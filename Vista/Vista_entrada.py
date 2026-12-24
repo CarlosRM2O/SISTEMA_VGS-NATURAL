@@ -1,7 +1,13 @@
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
-from Controlador.Controlador_entrada import UNIDADES, listar_productos, procesar_entrada
+from Controlador.Controlador_entrada import (
+    UNIDADES,
+    listar_entradas,
+    listar_productos,
+    preparar_comprobante,
+    procesar_entrada,
+)
 
 # Lo que ve el usuario -> lo que guarda la base de datos.
 TIPOS_ITEM = {
@@ -78,11 +84,15 @@ class VistaEntrada(ttk.Frame):
         self.crear_campo(marco, 4, "Notas", "motivo_notas")
 
     def crear_pie(self):
-        """Crea el mensaje de resultado y el boton."""
+        """Crea el mensaje de resultado y los botones."""
         self.mensaje = ttk.Label(self, wraplength=440)
         self.mensaje.grid(row=3, column=0, sticky="w")
-        self.boton = ttk.Button(self, text="Registrar entrada", command=self.registrar)
-        self.boton.grid(row=4, column=0, sticky="e", pady=(12, 0))
+        marco = ttk.Frame(self)
+        marco.grid(row=4, column=0, sticky="e", pady=(12, 0))
+        self.boton_historial = ttk.Button(marco, text="Ver historial", command=self.abrir_historial)
+        self.boton_historial.pack(side="left", padx=(0, 8))
+        self.boton = ttk.Button(marco, text="Registrar entrada", command=self.registrar)
+        self.boton.pack(side="left")
 
     def crear_campo(self, marco, fila, etiqueta, clave):
         """Crea una etiqueta con su cuadro de texto y lo guarda en self.campos."""
@@ -145,6 +155,90 @@ class VistaEntrada(ttk.Frame):
             self.limpiar()
             self.actualizar_productos()
         self.mostrar_mensaje(resultado["mensaje"], resultado["exito"])
+        if resultado["exito"]:
+            VentanaComprobante(self, resultado["folio"])
+
+    def abrir_historial(self):
+        VentanaHistorial(self)
+
+
+class VentanaComprobante(tk.Toplevel):
+    """Muestra el comprobante de una entrada en una ventana aparte."""
+
+    def __init__(self, padre, folio):
+        super().__init__(padre)
+        self.title(f"Comprobante de entrada {folio}")
+        self.resizable(False, False)
+        marco = ttk.Frame(self, padding=20)
+        marco.pack(fill="both", expand=True)
+
+        ttk.Label(marco, text="VGS-NATURAL", font=("Segoe UI", 14, "bold")).grid(
+            row=0, column=0, columnspan=2
+        )
+        ttk.Label(marco, text="Comprobante de entrada").grid(
+            row=1, column=0, columnspan=2, pady=(0, 12)
+        )
+        # enumerate() da el numero de fila junto con cada par (etiqueta, valor).
+        for fila, (etiqueta, valor) in enumerate(preparar_comprobante(folio), start=2):
+            ttk.Label(marco, text=etiqueta).grid(row=fila, column=0, sticky="nw", padx=(0, 24), pady=2)
+            ttk.Label(marco, text=valor, wraplength=260).grid(row=fila, column=1, sticky="w", pady=2)
+
+        boton = ttk.Button(marco, text="Cerrar", command=self.destroy)
+        boton.grid(row=fila + 1, column=0, columnspan=2, pady=(16, 0))
+        # Enter o Escape tambien cierran la ventana.
+        self.bind("<Return>", lambda evento: self.destroy())
+        self.bind("<Escape>", lambda evento: self.destroy())
+        boton.focus_set()
+
+
+class VentanaHistorial(tk.Toplevel):
+    """Lista todas las entradas. No permite editarlas ni borrarlas."""
+
+    COLUMNAS = (
+        ("Folio", 60),
+        ("Fecha y hora", 130),
+        ("Producto", 240),
+        ("Cantidad", 110),
+        ("Costo por unidad", 120),
+        ("Total", 110),
+    )
+
+    def __init__(self, padre):
+        super().__init__(padre)
+        self.title("Historial de entradas")
+        marco = ttk.Frame(self, padding=16)
+        marco.pack(fill="both", expand=True)
+        marco.rowconfigure(0, weight=1)
+        marco.columnconfigure(0, weight=1)
+
+        nombres = [nombre for nombre, _ in self.COLUMNAS]
+        self.tabla = ttk.Treeview(marco, columns=nombres, show="headings", height=14)
+        for nombre, ancho in self.COLUMNAS:
+            self.tabla.heading(nombre, text=nombre)
+            self.tabla.column(nombre, width=ancho)
+        self.tabla.grid(row=0, column=0, sticky="nsew")
+
+        barra = ttk.Scrollbar(marco, orient="vertical", command=self.tabla.yview)
+        barra.grid(row=0, column=1, sticky="ns")
+        self.tabla.config(yscrollcommand=barra.set)
+
+        for entrada in listar_entradas():
+            # El folio identifica la fila, para saber cual selecciono el usuario.
+            self.tabla.insert("", "end", iid=str(entrada[0]), values=entrada)
+
+        self.boton = ttk.Button(marco, text="Ver comprobante", command=self.ver_comprobante)
+        self.boton.grid(row=1, column=0, columnspan=2, sticky="e", pady=(12, 0))
+        self.tabla.bind("<Double-1>", lambda evento: self.ver_comprobante())
+
+    def ver_comprobante(self):
+        seleccion = self.tabla.selection()
+        if seleccion:
+            VentanaComprobante(self, int(seleccion[0]))
+
+
+def mostrar_error(tipo, error, traza):
+    """Tkinter la llama si un clic provoca un error que nadie atrapo."""
+    messagebox.showerror("VGS-NATURAL", f"Ocurrio un error:\n{error}")
 
 
 def abrir_ventana():
@@ -152,5 +246,6 @@ def abrir_ventana():
     ventana = tk.Tk()
     ventana.title("VGS-NATURAL - Entrada de productos")
     ventana.resizable(False, False)
+    ventana.report_callback_exception = mostrar_error
     VistaEntrada(ventana).pack(fill="both", expand=True)
     ventana.mainloop()
