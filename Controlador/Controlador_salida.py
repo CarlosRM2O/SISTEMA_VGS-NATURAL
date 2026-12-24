@@ -1,0 +1,70 @@
+import sqlite3
+
+from Controlador.Controlador_entrada import (
+    DatosInvalidos,
+    formatear_cantidad,
+    leer_cantidad,
+    leer_opcional,
+    listar_productos,
+)
+from Modelo import Modelo_entrada, Modelo_salida
+
+
+def listar_productos_vendibles():
+    """Devuelve {texto para mostrar: id} solo con los productos que tienen stock."""
+    return listar_productos(solo_con_stock=True)
+
+
+def listar_distribuidores():
+    """Devuelve los distribuidores activos como tuplas (id, nombre)."""
+    return Modelo_salida.obtener_distribuidores()
+
+
+def validar_salida(formulario, unidad_medida):
+    """Revisa los datos de la venta y los devuelve listos para el modelo."""
+    return {
+        "cantidad_mil": leer_cantidad(formulario, "Cantidad de salida", unidad_medida),
+        # El distribuidor es opcional: None significa que no se eligio ninguno.
+        "distribuidor_id": formulario.get("distribuidor_id"),
+        "motivo_notas": leer_opcional(formulario, "motivo_notas"),
+    }
+
+
+def procesar_salida(formulario):
+    """Valida el formulario y registra la venta. Es la funcion que llama la vista.
+
+    Devuelve un diccionario con "exito", "mensaje" y "folio" (None si hubo error).
+    """
+    # Se define antes del try porque el mensaje de stock insuficiente la usa.
+    unidad_medida = ""
+    try:
+        producto_id = formulario.get("producto_id")
+        if producto_id is None:
+            raise DatosInvalidos("Selecciona un producto de la lista.")
+
+        unidades = {producto[0]: producto[5] for producto in Modelo_entrada.obtener_productos()}
+        if producto_id not in unidades:
+            raise DatosInvalidos("El producto seleccionado ya no esta disponible.")
+        unidad_medida = unidades[producto_id]
+
+        salida = validar_salida(formulario, unidad_medida)
+        folio = Modelo_salida.registrar_salida(producto_id, salida)
+    except DatosInvalidos as error:
+        return {"exito": False, "mensaje": str(error), "folio": None}
+    except Modelo_salida.StockInsuficiente as error:
+        disponible = formatear_cantidad(error.disponible_mil)
+        return {
+            "exito": False,
+            "mensaje": f"Stock insuficiente: solo hay {disponible} {unidad_medida}.",
+            "folio": None,
+        }
+    except sqlite3.IntegrityError:
+        return {
+            "exito": False,
+            "mensaje": "La base de datos rechazo la salida. Revisa el distribuidor seleccionado.",
+            "folio": None,
+        }
+    except (sqlite3.Error, OSError, ValueError) as error:
+        return {"exito": False, "mensaje": f"No se pudo guardar la salida: {error}", "folio": None}
+
+    return {"exito": True, "mensaje": f"Salida registrada con el folio {folio}.", "folio": folio}

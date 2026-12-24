@@ -9,6 +9,17 @@ class StockInsuficiente(Exception):
         self.disponible_mil = disponible_mil
 
 
+def obtener_distribuidores():
+    """Devuelve los distribuidores activos como tuplas (id, nombre)."""
+    conexion = conector()
+    try:
+        return conexion.execute(
+            "SELECT id, nombre FROM distribuidores WHERE activo = 1 ORDER BY nombre"
+        ).fetchall()
+    finally:
+        conexion.close()
+
+
 def calcular_costo_promedio(conexion, producto_id, stock_mil):
     """Devuelve el costo promedio por unidad, en centavos, del stock que hay ahora.
 

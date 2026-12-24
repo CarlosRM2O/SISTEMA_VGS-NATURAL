@@ -50,8 +50,8 @@
   - [x] Ventana en Tkinter (probado en Windows).
   - [x] Comprobante de entrada e historial (probado en Windows).
 - [ ] Implementar flujo de Salidas (selector de distribuidor y bloqueo de stock negativo).
-  - [ ] Modelo: resta de stock, bloqueo de stock negativo y costo promedio (programado; falta confirmarlo en Windows).
-  - [ ] Controlador: validaciones y mensajes.
+  - [x] Modelo: resta de stock, bloqueo de stock negativo y costo promedio (probado en Windows).
+  - [ ] Controlador: validaciones y mensajes (programado; falta confirmarlo en Windows).
   - [ ] Ventana dentro del menú principal.
   - [ ] Comprobante e historial de salidas.
 - [ ] Implementar flujo de Ajustes (motivo obligatorio, sin edición ni borrado de registros previos).
@@ -97,6 +97,7 @@ Lo más reciente va arriba. Cada cambio en el repositorio agrega una línea.
 
 | Fecha | Cambio | Dónde |
 | :--- | :--- | :--- |
+| 2026-12-23 | Controlador de salidas: valida la venta y avisa cuánto stock hay; la revisión de cantidades se comparte con entradas. | `Controlador/Controlador_salida.py`, `Controlador/Controlador_entrada.py`, `Modelo/Modelo_salida.py`, `pruebas/probar_controlador_salida.py` |
 | 2026-12-23 | Modelo de salidas: resta el stock en una transacción y rechaza ventas mayores al stock, con su prueba. | `Modelo/Modelo_salida.py`, `pruebas/probar_modelo_salida.py` |
 | 2026-12-23 | Módulo de entradas terminado: Carlos confirmó el comprobante y el historial en Windows. | `docs/STATE.md` |
 | 2026-12-23 | Acceso por PIN (Argon2), cambio de PIN, ventana principal con menú lateral y botón de bloqueo; pruebas del módulo. | `Modelo/Modelo_pin.py`, `Controlador/Controlador_pin.py`, `Vista/Vista_pin.py`, `Vista/Vista_principal.py`, `main.py`, `requirements.txt`, `pruebas/` |
