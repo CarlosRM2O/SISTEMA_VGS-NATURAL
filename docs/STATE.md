@@ -49,11 +49,11 @@
   - [x] Controlador: validaciones y mensajes (probado en Windows).
   - [x] Ventana en Tkinter (probado en Windows).
   - [x] Comprobante de entrada e historial (probado en Windows).
-- [ ] Implementar flujo de Salidas (selector de distribuidor y bloqueo de stock negativo).
+- [x] Implementar flujo de Salidas (selector de distribuidor y bloqueo de stock negativo).
   - [x] Modelo: resta de stock, bloqueo de stock negativo y costo promedio (probado en Windows).
   - [x] Controlador: validaciones y mensajes (probado en Windows).
   - [x] Ventana dentro del menú principal (probada en Windows).
-  - [ ] Comprobante e historial de salidas (programado; falta confirmarlo en Windows).
+  - [x] Comprobante e historial de salidas (probado en Windows).
 - [ ] Implementar flujo de Ajustes (motivo obligatorio, sin edición ni borrado de registros previos).
 - [ ] Implementar pantalla de Historial / Kardex con filtros por fecha, tipo, producto y distribuidor.
 
@@ -86,6 +86,7 @@
 | 2026-12-23 | El costo se captura por unidad en cada entrada. | Permite calcular el total y el valor del inventario. |
 | 2026-12-23 | Cantidades en milésimas y dinero en centavos, como enteros. | SQLite no tiene un decimal exacto; así no hay errores de redondeo. |
 | 2026-12-23 | Pza, frasco y caja solo aceptan cantidades enteras. | Evita capturas como 2.5 frascos. |
+| 2026-12-23 | El contenido neto se captura como número y unidad (pza, caja, frasco, kg, g, L, ml), sin pedir aparte la unidad de medida. El stock se cuenta por piezas, y la materia prima en la unidad de su contenido. | Pedido por Carlos: dos campos de unidad confundían al usuario. `unidad_medida` se sigue guardando; la elige el sistema. |
 | 2026-12-23 | Cada salida guarda el costo promedio del producto, calculado por el sistema; no se captura precio de venta. | Basta para el valor del inventario y respeta el alcance del PRD. |
 | 2026-12-23 | Usar Argon2 (`argon2-cffi`) para el hash del PIN único y menú lateral con 8 módulos (incluyendo Proveedores). | Seguridad sin guardar PIN en texto plano y acceso directo a todos los catálogos desde la ventana principal. |
 
@@ -97,6 +98,8 @@ Lo más reciente va arriba. Cada cambio en el repositorio agrega una línea.
 
 | Fecha | Cambio | Dónde |
 | :--- | :--- | :--- |
+| 2026-12-23 | Contenido neto con su unidad al lado; se quita «Unidad de medida» del formulario. | `Controlador_entrada.py`, `Vista_entrada.py`, `pruebas/` |
+| 2026-12-23 | Módulo de salidas terminado: Carlos lo confirmó en Windows. | `docs/STATE.md` |
 | 2026-12-23 | Comprobante e historial de salidas, con su prueba; reutilizan las ventanas de entradas. | `Modelo_salida.py`, `Controlador_salida.py`, `Vista_salida.py`, `Vista_entrada.py`, `pruebas/probar_comprobante_salida.py` |
 | 2026-12-23 | Ventana de salidas en el menú principal; se recupera el aviso de errores inesperados y la lista de entradas conserva el producto elegido cuando cambia el stock. | `Vista/Vista_salida.py`, `Vista/Vista_principal.py`, `Vista/Vista_entrada.py` |
 | 2026-12-23 | Controlador de salidas: valida la venta y avisa cuánto stock hay; la revisión de cantidades se comparte con entradas. | `Controlador/Controlador_salida.py`, `Controlador/Controlador_entrada.py`, `Modelo/Modelo_salida.py`, `pruebas/probar_controlador_salida.py` |

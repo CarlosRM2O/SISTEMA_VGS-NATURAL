@@ -87,6 +87,7 @@ Cada módulo nuevo sigue el mismo patrón: `Modelo_x.py`, `Controlador_x.py` y `
 - **Dinero en centavos y cantidades en milésimas, como enteros.** SQLite no tiene un tipo decimal exacto. $150.50 se guarda como `15050` y 10.5 kg como `10500`. Los sufijos `_cent` y `_mil` lo indican. El Controlador hace la conversión.
 - **Fecha y hora automáticas.** Las pone la base con la hora local de la computadora.
 - **Claves foráneas activas.** SQLite las trae apagadas; `conector()` ejecuta `PRAGMA foreign_keys = ON` en cada conexión.
+- **Unidad del stock.** `contenido_neto` guarda el texto completo, por ejemplo `1 kg`. `unidad_medida` es la unidad en que se cuenta el stock, y la elige el Controlador: `pza`, o la unidad del contenido si es materia prima.
 - **Duplicados con acentos.** La base no distingue mayúsculas de minúsculas, excepto en letras acentuadas: `Proteína` y `PROTEÍNA` serían distintos. El Controlador los compara sin acentos antes de guardar.
 
 ### Tablas

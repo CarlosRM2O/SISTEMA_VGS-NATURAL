@@ -6,7 +6,8 @@ from datetime import datetime
 from Modelo import Modelo_entrada
 
 TIPOS_ITEM = ("PRODUCTO_TERMINADO", "MATERIA_PRIMA", "EMPAQUE_INSUMO")
-UNIDADES = ("pza", "frasco", "caja", "kg", "g", "L")
+# Unidades del contenido neto: lo que trae cada producto, por ejemplo 1 kg o 60 pza.
+UNIDADES = ("pza", "caja", "frasco", "kg", "g", "L", "ml")
 # De estas unidades no puede entrar una fraccion, por ejemplo 2.5 frascos.
 UNIDADES_ENTERAS = ("pza", "frasco", "caja")
 MAXIMO = 999_999_999
@@ -79,19 +80,38 @@ def normalizar(texto):
     return sin_acentos.casefold()
 
 
+def elegir_unidad_de_stock(tipo_item, unidad_contenido):
+    """Decide en que unidad se cuenta el stock, para no preguntarselo al usuario.
+
+    La materia prima se cuenta en la unidad de su contenido: 2.5 kg de cacao.
+    Lo demas se cuenta por piezas: 10 pza de Proteina 1 kg.
+    """
+    return unidad_contenido if tipo_item == "MATERIA_PRIMA" else "pza"
+
+
+def leer_contenido_neto(formulario):
+    """Une el numero y su unidad en un solo texto: "1" y "kg" dan "1 kg"."""
+    contenido_mil = leer_numero(formulario, "contenido_neto", "Contenido neto", 3)
+    if contenido_mil <= 0:
+        raise DatosInvalidos("Contenido neto debe ser mayor que cero.")
+    if formulario.get("unidad_contenido") not in UNIDADES:
+        raise DatosInvalidos("Selecciona la unidad del contenido neto.")
+    return f"{formatear_cantidad(contenido_mil)} {formulario['unidad_contenido']}"
+
+
 def validar_producto_nuevo(formulario, productos):
     """Revisa los datos de un producto nuevo y los devuelve listos para el modelo."""
     producto = {
         "sku": leer_texto(formulario, "sku", "SKU"),
         "nombre": leer_texto(formulario, "nombre", "Nombre del producto"),
-        "contenido_neto": leer_texto(formulario, "contenido_neto", "Contenido neto"),
+        "contenido_neto": leer_contenido_neto(formulario),
         "tipo_item": formulario.get("tipo_item"),
-        "unidad_medida": formulario.get("unidad_medida"),
     }
     if producto["tipo_item"] not in TIPOS_ITEM:
         raise DatosInvalidos("Selecciona un tipo de item de la lista.")
-    if producto["unidad_medida"] not in UNIDADES:
-        raise DatosInvalidos("Selecciona una unidad de medida de la lista.")
+    producto["unidad_medida"] = elegir_unidad_de_stock(
+        producto["tipo_item"], formulario["unidad_contenido"]
+    )
 
     for _, sku, nombre, contenido_neto, _, _ in productos:
         if normalizar(sku) == normalizar(producto["sku"]):
