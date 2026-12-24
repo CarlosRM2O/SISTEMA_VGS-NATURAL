@@ -1,0 +1,72 @@
+# STATE — Proyecto Inventario Fábrica de Suplementos
+
+**Última actualización:** 2026-12-23  
+**Fecha límite de entrega:** 2027-01-05  
+**Fase actual:** Fase 0 — Alineación y Contratos  
+**Estado general:** En progreso (esperando `ARCHITECTURE.md` y esquema de BD del socio)
+
+---
+
+## 1. División de Responsabilidades
+
+- **PM / MVP / Core Funcional y QA (Leo):** Definición de `PRD.md`, `STATE.md`, desglose de tareas para agentes, implementación/supervisión de flujos funcionales (movimientos, corte PDF, respaldos) y pruebas de aceptación.
+- **Arquitectura y Base de Datos (Socio):** Definición de stack, `ARCHITECTURE.md`, esquema relacional de BD, capa de persistencia y empaquetado base.
+
+---
+
+## 2. Bloqueos y Puntos de Sincronización Activos
+
+- [ ] **BLOCKER-01:** Recibir `ARCHITECTURE.md` del socio (stack elegido para UI local Windows, motor de BD y librería de generación PDF).
+- [ ] **BLOCKER-02:** Validar que el esquema de BD del socio incluya:
+  - Tabla de configuración local con `pin_hash` único (sin tabla de usuarios/operadores en MVP).
+  - `productos.tipo_item` (`PRODUCTO_TERMINADO`, `MATERIA_PRIMA`, `EMPAQUE_INSUMO`) y `unidad_medida`.
+  - `movimientos.cantidad` con tipo decimal/numeric (para soportar materia prima en kg/g/L).
+  - `movimientos.fecha_hora`, `stock_anterior`, `stock_resultante`, `lote` (opcional) y `fecha_caducidad` (opcional).
+  - `movimientos.corte_id` nullable para agrupar movimientos ya cerrados en un corte.
+- [ ] **DECISIÓN-01:** Confirmar con el socio el método de empaquetado para Windows (ejecutable/instalador standalone sin dependencias manuales).
+
+---
+
+## 3. Tablero de Tareas por Fase
+
+### Fase 0: Alineación y Contratos (23 – 25 dic)
+- [x] Definir alcance MVP y redactar `PRD.md` v1.1 (perfil único + PIN único, sin nombres por movimiento).
+- [x] Inicializar y actualizar `STATE.md`.
+- [ ] Recibir y revisar `ARCHITECTURE.md` y esquema de BD del socio.
+- [ ] Definir contrato de servicios/endpoints entre UI y lógica de negocio.
+- [ ] Configurar repositorio Git y estructura de carpetas base.
+
+### Fase 1: Acceso y Catálogos (26 – 27 dic)
+- [ ] Implementar pantalla de desbloqueo con PIN único de 4 dígitos (almacenado con hash) y opción de cambio de PIN en Configuración.
+- [ ] Implementar CRUD + soft-delete de Productos (con tipo de ítem y unidad de medida).
+- [ ] Implementar CRUD + soft-delete de Distribuidores.
+
+### Fase 2: Kardex Inmutable y Trazabilidad (28 – 29 dic)
+- [ ] Implementar flujo de Entradas (actualización atómica de stock y registro automático de fecha/hora).
+- [ ] Implementar flujo de Salidas (selector de distribuidor y bloqueo de stock negativo).
+- [ ] Implementar flujo de Ajustes (motivo obligatorio, sin edición ni borrado de registros previos).
+- [ ] Implementar pantalla de Historial / Kardex con filtros por fecha, tipo, producto y distribuidor.
+
+### Fase 3: Corte Diario, PDF y Respaldos (30 dic – 1 ene)
+- [ ] Implementar lógica de Corte Diario (agrupar movimientos con `corte_id IS NULL` y cerrar atómicamente).
+- [ ] Diseñar y generar plantilla PDF del corte (resumen por producto + detalle cronológico con hora exacta).
+- [ ] Implementar historial de cortes con opción de reabrir/reimprimir PDF.
+- [ ] Implementar respaldo automático local tras cada corte + rotación de archivos.
+- [ ] Implementar respaldo manual a USB y flujo de restauración (con PIN y doble confirmación).
+
+### Fase 4: QA, Empaquetado y Entrega (2 – 5 ene)
+- [ ] Ejecutar pruebas completas contra los Criterios de Aceptación del `PRD.md`.
+- [ ] Generar build/instalador final para Windows y probar en equipo limpio sin internet.
+- [ ] Redactar guía rápida de operación de 1 página para el personal de la fábrica.
+- [ ] Instalación y entrega en sitio (5 de enero).
+
+---
+
+## 4. Registro de Decisiones (Decision Log)
+
+| Fecha | Decisión | Motivo |
+| :--- | :--- | :--- |
+| 2026-12-23 | Perfil único con un solo PIN de 4 dígitos de entrada; sin registro de nombre de operador por movimiento. | Máxima simplicidad operativa y foco en entregar el MVP el 5 de enero; la trazabilidad base queda cubierta con fecha/hora exacta e historial inmutable. |
+| 2026-12-23 | Soportar `PRODUCTO_TERMINADO` y `MATERIA_PRIMA` desde el esquema inicial con cantidades decimales y `lote`/`caducidad` opcionales. | El cliente prioriza producto terminado hoy, pero requiere flexibilidad sin rehacer la BD mañana. |
+| 2026-12-23 | Salida de corte exclusivamente en PDF guardado localmente (impresión vía diálogo de Windows). | Se desconoce el modelo de impresora de la fábrica; PDF garantiza compatibilidad universal. |
+| 2026-12-23 | Corte basado en movimientos pendientes desde el último corte (`corte_id IS NULL`). | Evita pérdida o duplicidad de registros si cierran después de medianoche o hacen más de un corte al día. |
