@@ -1,4 +1,16 @@
+import sqlite3
+
 from Modelo.database import conector
+
+# LEFT JOIN conserva las ventas sin distribuidor; en ellas su nombre es NULL.
+CONSULTA_SALIDAS = (
+    "SELECT m.folio, m.fecha_hora, p.sku, p.nombre, p.contenido_neto, p.unidad_medida, "
+    "m.cantidad_mil, m.costo_unitario_cent, m.stock_anterior_mil, m.stock_resultante_mil, "
+    "d.nombre AS distribuidor, m.motivo_notas "
+    "FROM movimientos AS m JOIN productos AS p ON p.id = m.producto_id "
+    "LEFT JOIN distribuidores AS d ON d.id = m.distribuidor_id "
+    "WHERE m.tipo_movimiento = 'SALIDA' "
+)
 
 
 class StockInsuficiente(Exception):
@@ -94,3 +106,25 @@ def registrar_salida(producto_id, salida):
         raise
     finally:
         conexion.close()
+
+
+def obtener_salidas():
+    """Devuelve todas las salidas como diccionarios, de la mas reciente a la mas antigua."""
+    conexion = conector()
+    conexion.row_factory = sqlite3.Row
+    try:
+        filas = conexion.execute(CONSULTA_SALIDAS + "ORDER BY m.folio DESC").fetchall()
+    finally:
+        conexion.close()
+    return [dict(fila) for fila in filas]
+
+
+def obtener_salida(folio):
+    """Devuelve la salida con ese folio como diccionario, o None si no existe."""
+    conexion = conector()
+    conexion.row_factory = sqlite3.Row
+    try:
+        fila = conexion.execute(CONSULTA_SALIDAS + "AND m.folio = ?", (folio,)).fetchone()
+    finally:
+        conexion.close()
+    return dict(fila) if fila else None

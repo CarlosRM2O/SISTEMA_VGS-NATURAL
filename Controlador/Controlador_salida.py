@@ -2,12 +2,18 @@ import sqlite3
 
 from Controlador.Controlador_entrada import (
     DatosInvalidos,
+    calcular_total,
     formatear_cantidad,
+    formatear_dinero,
+    formatear_fecha,
     leer_cantidad,
     leer_opcional,
     listar_productos,
 )
 from Modelo import Modelo_entrada, Modelo_salida
+
+
+SIN_DISTRIBUIDOR = "Sin distribuidor"
 
 
 def listar_productos_vendibles():
@@ -68,3 +74,44 @@ def procesar_salida(formulario):
         return {"exito": False, "mensaje": f"No se pudo guardar la salida: {error}", "folio": None}
 
     return {"exito": True, "mensaje": f"Salida registrada con el folio {folio}.", "folio": folio}
+
+
+def listar_salidas():
+    """Devuelve las filas del historial listas para mostrar. El folio va primero."""
+    return [
+        (
+            salida["folio"],
+            formatear_fecha(salida["fecha_hora"], "%Y-%m-%d %H:%M:%S", "%d/%m/%Y %H:%M"),
+            f"{salida['nombre']} {salida['contenido_neto']}",
+            salida["distribuidor"] or SIN_DISTRIBUIDOR,
+            f"{formatear_cantidad(salida['cantidad_mil'])} {salida['unidad_medida']}",
+            formatear_dinero(salida["costo_unitario_cent"]),
+            formatear_dinero(calcular_total(salida)),
+        )
+        for salida in Modelo_salida.obtener_salidas()
+    ]
+
+
+def preparar_comprobante_salida(folio):
+    """Devuelve el comprobante como una lista de pares (etiqueta, valor)."""
+    salida = Modelo_salida.obtener_salida(folio)
+    if salida is None:
+        raise ValueError(f"No existe una salida con el folio {folio}.")
+
+    unidad = salida["unidad_medida"]
+    lineas = [
+        ("Folio", str(salida["folio"])),
+        ("Fecha y hora", formatear_fecha(salida["fecha_hora"], "%Y-%m-%d %H:%M:%S", "%d/%m/%Y %H:%M:%S")),
+        ("Distribuidor", salida["distribuidor"] or SIN_DISTRIBUIDOR),
+        ("SKU", salida["sku"]),
+        ("Producto", salida["nombre"]),
+        ("Contenido neto", salida["contenido_neto"]),
+        ("Cantidad de salida", f"{formatear_cantidad(salida['cantidad_mil'])} {unidad}"),
+        ("Costo promedio por unidad", formatear_dinero(salida["costo_unitario_cent"])),
+        ("Costo total", formatear_dinero(calcular_total(salida))),
+        ("Stock anterior", f"{formatear_cantidad(salida['stock_anterior_mil'])} {unidad}"),
+        ("Stock actualizado", f"{formatear_cantidad(salida['stock_resultante_mil'])} {unidad}"),
+    ]
+    if salida["motivo_notas"]:
+        lineas.append(("Notas", salida["motivo_notas"]))
+    return lineas
