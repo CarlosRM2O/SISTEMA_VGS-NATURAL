@@ -186,7 +186,7 @@ Las salidas y los ajustes seguirán el mismo flujo.
 ### Reglas que siempre se cumplen
 
 - El stock solo cambia junto con un movimiento, en la misma transacción.
-- Cada salida guarda el costo promedio del stock que había en ese momento. Los ajustes deberán guardar también su costo, porque cuentan para ese promedio.
+- Cada salida guarda el costo promedio del stock que había en ese momento. Los ajustes también lo guardan, así que no lo alteran; si el stock está en cero, usan el último costo conocido.
 - Un movimiento guardado no se edita ni se borra. Los errores se corrigen con un ajuste y su motivo.
 - Una salida es siempre una venta. Se rechaza si supera el stock disponible.
 - Todo valor llega al SQL como parámetro (`?`), nunca unido al texto de la consulta.
