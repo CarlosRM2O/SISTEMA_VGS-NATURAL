@@ -1,6 +1,7 @@
 import sqlite3
 
 from Controlador.Controlador_entrada import (
+    SIN_RESPONSABLE,
     DatosInvalidos,
     calcular_total,
     formatear_cantidad,
@@ -8,6 +9,7 @@ from Controlador.Controlador_entrada import (
     formatear_fecha,
     leer_cantidad,
     leer_opcional,
+    leer_texto,
     listar_productos,
 )
 from Modelo import Modelo_entrada, Modelo_salida
@@ -33,6 +35,7 @@ def validar_salida(formulario, unidad_medida):
         # El distribuidor es opcional: None significa que no se eligio ninguno.
         "distribuidor_id": formulario.get("distribuidor_id"),
         "motivo_notas": leer_opcional(formulario, "motivo_notas"),
+        "responsable": leer_texto(formulario, "responsable", "Quien registra la salida"),
     }
 
 
@@ -87,6 +90,7 @@ def listar_salidas():
             f"{formatear_cantidad(salida['cantidad_mil'])} {salida['unidad_medida']}",
             formatear_dinero(salida["costo_unitario_cent"]),
             formatear_dinero(calcular_total(salida)),
+            salida["responsable"] or SIN_RESPONSABLE,
         )
         for salida in Modelo_salida.obtener_salidas()
     ]
@@ -102,6 +106,7 @@ def preparar_comprobante_salida(folio):
     lineas = [
         ("Folio", str(salida["folio"])),
         ("Fecha y hora", formatear_fecha(salida["fecha_hora"], "%Y-%m-%d %H:%M:%S", "%d/%m/%Y %H:%M:%S")),
+        ("Registrado por", salida["responsable"] or SIN_RESPONSABLE),
         ("Distribuidor", salida["distribuidor"] or SIN_DISTRIBUIDOR),
         ("SKU", salida["sku"]),
         ("Producto", salida["nombre"]),

@@ -6,7 +6,7 @@ from Modelo.database import conector
 CONSULTA_SALIDAS = (
     "SELECT m.folio, m.fecha_hora, p.sku, p.nombre, p.contenido_neto, p.unidad_medida, "
     "m.cantidad_mil, m.costo_unitario_cent, m.stock_anterior_mil, m.stock_resultante_mil, "
-    "d.nombre AS distribuidor, m.motivo_notas "
+    "d.nombre AS distribuidor, m.motivo_notas, m.responsable "
     "FROM movimientos AS m JOIN productos AS p ON p.id = m.producto_id "
     "LEFT JOIN distribuidores AS d ON d.id = m.distribuidor_id "
     "WHERE m.tipo_movimiento = 'SALIDA' "
@@ -87,8 +87,8 @@ def registrar_salida(producto_id, salida):
         cursor = conexion.execute(
             "INSERT INTO movimientos (tipo_movimiento, producto_id, cantidad_mil, "
             "costo_unitario_cent, stock_anterior_mil, stock_resultante_mil, "
-            "distribuidor_id, motivo_notas) "
-            "VALUES ('SALIDA', ?, ?, ?, ?, ?, ?, ?)",
+            "distribuidor_id, motivo_notas, responsable) "
+            "VALUES ('SALIDA', ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 producto_id,
                 salida["cantidad_mil"],
@@ -97,6 +97,7 @@ def registrar_salida(producto_id, salida):
                 stock_resultante,
                 salida.get("distribuidor_id"),
                 salida.get("motivo_notas"),
+                salida.get("responsable"),
             ),
         )
         conexion.commit()

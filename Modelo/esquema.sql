@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS movimientos (
     fecha_caducidad      TEXT,
     motivo_notas         TEXT,
     corte_id             INTEGER REFERENCES cortes(id),
+    responsable          TEXT,
     CHECK (tipo_movimiento <> 'ENTRADA' OR costo_unitario_cent IS NOT NULL),
     CHECK (tipo_movimiento NOT LIKE 'AJUSTE%' OR length(trim(coalesce(motivo_notas, ''))) > 0)
 ) STRICT;

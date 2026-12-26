@@ -28,6 +28,7 @@ PROTEINA = {
     "unidad_contenido": "kg",
     "cantidad": "10",
     "costo": "150.00",
+    "responsable": "Carlos",
 }
 
 
@@ -104,8 +105,8 @@ def main():
 
     # 6. Historial por distribuidor con filtro por rango de fechas.
     assert procesar_entrada(PROTEINA)["exito"]
-    s1 = procesar_salida({"producto_id": 1, "cantidad": "2", "distribuidor_id": 1})
-    s2 = procesar_salida({"producto_id": 1, "cantidad": "3", "distribuidor_id": 1})
+    s1 = procesar_salida({"producto_id": 1, "cantidad": "2", "responsable": "Leo", "distribuidor_id": 1})
+    s2 = procesar_salida({"producto_id": 1, "cantidad": "3", "responsable": "Leo", "distribuidor_id": 1})
     assert s1["exito"] and s2["exito"]
     fijar_fecha_movimiento(s1["folio"], "2026-12-05 10:00:00")
     fijar_fecha_movimiento(s2["folio"], "2026-12-20 14:30:00")

@@ -12,6 +12,8 @@ UNIDADES = ("pza", "frasco", "kg", "g", "L", "ml")
 # "caja" ya no se ofrece, pero puede estar en productos registrados antes.
 UNIDADES_ENTERAS = ("pza", "frasco", "caja")
 MAXIMO = 999_999_999
+# Se muestra en los movimientos guardados antes de pedir este dato.
+SIN_RESPONSABLE = "Sin registrar"
 
 
 class DatosInvalidos(Exception):
@@ -138,6 +140,7 @@ def validar_entrada(formulario, unidad_medida):
         "lote": leer_opcional(formulario, "lote"),
         "fecha_caducidad": leer_fecha(formulario, "fecha_caducidad", "Fecha de caducidad"),
         "motivo_notas": leer_opcional(formulario, "motivo_notas"),
+        "responsable": leer_texto(formulario, "responsable", "Quien ingresa la entrada"),
     }
 
 
@@ -217,6 +220,7 @@ def listar_entradas():
             f"{formatear_cantidad(entrada['cantidad_mil'])} {entrada['unidad_medida']}",
             formatear_dinero(entrada["costo_unitario_cent"]),
             formatear_dinero(calcular_total(entrada)),
+            entrada["responsable"] or SIN_RESPONSABLE,
         )
         for entrada in Modelo_entrada.obtener_entradas()
     ]
@@ -232,6 +236,7 @@ def preparar_comprobante(folio):
     lineas = [
         ("Folio", str(entrada["folio"])),
         ("Fecha y hora", formatear_fecha(entrada["fecha_hora"], "%Y-%m-%d %H:%M:%S", "%d/%m/%Y %H:%M:%S")),
+        ("Registrado por", entrada["responsable"] or SIN_RESPONSABLE),
         ("SKU", entrada["sku"]),
         ("Producto", entrada["nombre"]),
         ("Contenido neto", entrada["contenido_neto"]),

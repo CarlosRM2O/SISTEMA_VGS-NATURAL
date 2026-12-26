@@ -26,6 +26,7 @@ PROTEINA = {
     "unidad_contenido": "kg",
     "cantidad": "10",
     "costo": "150.50",
+    "responsable": "Carlos",
 }
 CACAO = PROTEINA | {
     "sku": "MP-1",
@@ -33,7 +34,7 @@ CACAO = PROTEINA | {
     "tipo_item": "MATERIA_PRIMA",
     "cantidad": "2.5",
 }
-VENTA = {"producto_id": 1, "cantidad": "4"}
+VENTA = {"producto_id": 1, "cantidad": "4", "responsable": "Carlos"}
 
 
 def crear_distribuidor(nombre):

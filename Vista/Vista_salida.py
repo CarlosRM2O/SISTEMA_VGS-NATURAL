@@ -21,6 +21,7 @@ class VistaSalida(ttk.Frame):
         self.distribuidores = []
         self.producto = tk.StringVar()
         self.cantidad = tk.StringVar()
+        self.responsable = tk.StringVar()
         self.notas = tk.StringVar()
 
         self.crear_marco_venta()
@@ -39,6 +40,7 @@ class VistaSalida(ttk.Frame):
             ("Producto *", self.lista_productos),
             ("Distribuidor", self.lista_distribuidores),
             ("Cantidad de salida *", ttk.Entry(marco, textvariable=self.cantidad)),
+            ("Quién registra la salida *", ttk.Entry(marco, textvariable=self.responsable)),
             ("Notas", ttk.Entry(marco, textvariable=self.notas)),
         )
         for fila, (etiqueta, campo) in enumerate(campos):
@@ -82,6 +84,7 @@ class VistaSalida(ttk.Frame):
         """Vacia el formulario para capturar otra venta."""
         self.producto.set("")
         self.cantidad.set("")
+        self.responsable.set("")
         self.notas.set("")
         self.lista_distribuidores.current(0)
 
@@ -93,6 +96,7 @@ class VistaSalida(ttk.Frame):
                 "producto_id": self.productos.get(self.producto.get()),
                 "distribuidor_id": self.obtener_distribuidor_id(),
                 "cantidad": self.cantidad.get(),
+                "responsable": self.responsable.get(),
                 "motivo_notas": self.notas.get(),
             }
         )
@@ -130,6 +134,7 @@ class VentanaHistorialSalidas(VentanaHistorial):
         ("Cantidad", 100),
         ("Costo promedio", 120),
         ("Costo total", 110),
+        ("Registrado por", 130),
     )
 
     def obtener_filas(self):

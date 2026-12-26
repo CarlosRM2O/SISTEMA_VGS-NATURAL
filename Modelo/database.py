@@ -21,12 +21,25 @@ def conector():
     return conexion
 
 
+def agregar_columnas_nuevas(conexion):
+    """Agrega a una base ya creada las columnas que se inventaron despues.
+
+    CREATE TABLE IF NOT EXISTS no cambia una tabla que ya existe. ALTER TABLE si
+    puede agregarle una columna, y los movimientos guardados se conservan.
+    """
+    # Cada fila de table_info describe una columna; su nombre esta en la posicion 1.
+    columnas = [fila[1] for fila in conexion.execute("PRAGMA table_info(movimientos)")]
+    if "responsable" not in columnas:
+        conexion.execute("ALTER TABLE movimientos ADD COLUMN responsable TEXT")
+
+
 def crear_tablas():
-    """Crea las tablas que falten. No modifica las que ya existen."""
+    """Crea las tablas y columnas que falten. No borra datos."""
     esquema = RUTA_ESQUEMA.read_text(encoding="utf-8")
 
     conexion = conector()
     try:
         conexion.executescript(esquema)
+        agregar_columnas_nuevas(conexion)
     finally:
         conexion.close()
