@@ -23,9 +23,9 @@ PROTEINA = {
     "producto_id": None,
     "sku": "PROT-1KG",
     "nombre": "Proteína",
-    "contenido_neto": "1 kg",
+    "contenido_neto": "1",
     "tipo_item": "PRODUCTO_TERMINADO",
-    "unidad_medida": "frasco",
+    "unidad_contenido": "kg",
     "cantidad": "10",
     "costo": "150.00",
 }
