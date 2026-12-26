@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 
+from Vista.Vista_ajuste import VistaAjuste
 from Vista.Vista_distribuidor import VistaDistribuidor
 from Vista.Vista_entrada import VistaEntrada, mostrar_error
 from Vista.Vista_pin import VistaConfiguracionPin, VistaPin
@@ -9,6 +10,7 @@ from Vista.Vista_salida import VistaSalida
 SECCIONES = (
     ("entradas", "Entradas"),
     ("salidas", "Salidas"),
+    ("ajustes", "Ajustes"),
     ("productos", "Productos"),
     ("distribuidores", "Distribuidores"),
     ("proveedores", "Proveedores"),
@@ -115,6 +117,8 @@ class VistaPrincipal(ttk.Frame):
                 self.vistas[clave] = VistaEntrada(self.area_contenido)
             elif clave == "salidas":
                 self.vistas[clave] = VistaSalida(self.area_contenido)
+            elif clave == "ajustes":
+                self.vistas[clave] = VistaAjuste(self.area_contenido)
             elif clave == "distribuidores":
                 self.vistas[clave] = VistaDistribuidor(self.area_contenido)
             elif clave == "configuracion":
@@ -130,7 +134,7 @@ class VistaPrincipal(ttk.Frame):
             self.vistas[self.seccion_activa].grid_remove()
 
         vista = self._obtener_vista(clave)
-        if clave in ("entradas", "salidas"):
+        if clave in ("entradas", "salidas", "ajustes"):
             vista.actualizar_productos()
         elif clave == "distribuidores":
             vista.actualizar_lista()
