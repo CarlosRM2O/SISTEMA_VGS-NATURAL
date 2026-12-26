@@ -87,6 +87,7 @@ Cada módulo nuevo sigue el mismo patrón: `Modelo_x.py`, `Controlador_x.py` y `
 - **Dinero en centavos y cantidades en milésimas, como enteros.** SQLite no tiene un tipo decimal exacto. $150.50 se guarda como `15050` y 10.5 kg como `10500`. Los sufijos `_cent` y `_mil` lo indican. El Controlador hace la conversión.
 - **Fecha y hora automáticas.** Las pone la base con la hora local de la computadora.
 - **Claves foráneas activas.** SQLite las trae apagadas; `conector()` ejecuta `PRAGMA foreign_keys = ON` en cada conexión.
+- **Unidad del stock.** `contenido_neto` guarda el texto completo, por ejemplo `1 kg`. `unidad_medida` es la unidad en que se cuenta el stock, y la elige el Controlador: `pza`, o la unidad del contenido si es materia prima. No se usa `caja`, porque el sistema tendría que saber cuántas unidades caben en cada una.
 - **Duplicados con acentos.** La base no distingue mayúsculas de minúsculas, excepto en letras acentuadas: `Proteína` y `PROTEÍNA` serían distintos. El Controlador los compara sin acentos antes de guardar.
 
 ### Tablas
@@ -185,7 +186,7 @@ Las salidas y los ajustes seguirán el mismo flujo.
 ### Reglas que siempre se cumplen
 
 - El stock solo cambia junto con un movimiento, en la misma transacción.
-- Cada salida guarda el costo promedio del stock que había en ese momento. Los ajustes deberán guardar también su costo, porque cuentan para ese promedio.
+- Cada salida guarda el costo promedio del stock que había en ese momento. Los ajustes también lo guardan, así que no lo alteran; si el stock está en cero, usan el último costo conocido.
 - Un movimiento guardado no se edita ni se borra. Los errores se corrigen con un ajuste y su motivo.
 - Una salida es siempre una venta. Se rechaza si supera el stock disponible.
 - Todo valor llega al SQL como parámetro (`?`), nunca unido al texto de la consulta.

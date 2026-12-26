@@ -27,7 +27,7 @@ class VistaEntrada(ttk.Frame):
         self.modo = tk.StringVar(value="existente")
         self.producto = tk.StringVar()
         self.tipo_item = tk.StringVar()
-        self.unidad_medida = tk.StringVar()
+        self.unidad_contenido = tk.StringVar()
         # Campos de texto libre. La clave es el nombre que espera el controlador.
         self.campos = {}
 
@@ -70,8 +70,15 @@ class VistaEntrada(ttk.Frame):
         self.crear_campo(self.marco_nuevo, 0, "SKU o código *", "sku")
         self.crear_campo(self.marco_nuevo, 1, "Nombre del producto *", "nombre")
         self.crear_campo(self.marco_nuevo, 2, "Contenido neto *", "contenido_neto")
+        # La unidad va en la columna 2, a la derecha del numero.
+        ttk.Combobox(
+            self.marco_nuevo,
+            textvariable=self.unidad_contenido,
+            values=UNIDADES,
+            state="readonly",
+            width=8,
+        ).grid(row=2, column=2, padx=(8, 0))
         self.crear_lista(self.marco_nuevo, 3, "Tipo *", self.tipo_item, list(TIPOS_ITEM))
-        self.crear_lista(self.marco_nuevo, 4, "Unidad de medida *", self.unidad_medida, UNIDADES)
 
     def crear_marco_entrada(self):
         marco = ttk.LabelFrame(self, text="Datos de la entrada", padding=12)
@@ -132,7 +139,7 @@ class VistaEntrada(ttk.Frame):
             variable.set("")
         self.producto.set("")
         self.tipo_item.set("Producto terminado")
-        self.unidad_medida.set("pza")
+        self.unidad_contenido.set("kg")
 
     def leer_formulario(self):
         """Reune los textos de la ventana en el diccionario que espera el controlador."""
@@ -142,7 +149,7 @@ class VistaEntrada(ttk.Frame):
             formulario["producto_id"] = self.productos[self.producto.get()]
         else:
             formulario["tipo_item"] = TIPOS_ITEM[self.tipo_item.get()]
-            formulario["unidad_medida"] = self.unidad_medida.get()
+            formulario["unidad_contenido"] = self.unidad_contenido.get()
         return formulario
 
     def mostrar_mensaje(self, texto, exito):

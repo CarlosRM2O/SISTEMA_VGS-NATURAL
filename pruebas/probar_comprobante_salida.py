@@ -20,9 +20,9 @@ PROTEINA = {
     "producto_id": None,
     "sku": "PROT-1KG",
     "nombre": "Proteína",
-    "contenido_neto": "1 kg",
+    "contenido_neto": "1",
     "tipo_item": "PRODUCTO_TERMINADO",
-    "unidad_medida": "frasco",
+    "unidad_contenido": "kg",
     "cantidad": "10",
     "costo": "150.50",
 }
@@ -45,10 +45,10 @@ def main():
     for etiqueta, valor in comprobante.items():
         print(f"{etiqueta}: {valor}")
     assert comprobante["Distribuidor"] == "Distribuidora Norte"
-    assert comprobante["Cantidad de salida"] == "4 frasco"
+    assert comprobante["Cantidad de salida"] == "4 pza"
     assert comprobante["Costo promedio por unidad"] == "$150.50"
     assert comprobante["Costo total"] == "$602.00"
-    assert comprobante["Stock actualizado"] == "6 frasco"
+    assert comprobante["Stock actualizado"] == "6 pza"
     assert comprobante["Notas"] == "Pedido 7"
     assert dict(preparar_comprobante_salida(3))["Distribuidor"] == "Sin distribuidor"
 

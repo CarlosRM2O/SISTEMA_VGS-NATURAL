@@ -21,17 +21,16 @@ PROTEINA = {
     "producto_id": None,
     "sku": "PROT-1KG",
     "nombre": "Proteína",
-    "contenido_neto": "1 kg",
+    "contenido_neto": "1",
     "tipo_item": "PRODUCTO_TERMINADO",
-    "unidad_medida": "frasco",
+    "unidad_contenido": "kg",
     "cantidad": "10",
     "costo": "150.50",
 }
 CACAO = PROTEINA | {
     "sku": "MP-1",
     "nombre": "Cacao",
-    "contenido_neto": "Granel",
-    "unidad_medida": "kg",
+    "tipo_item": "MATERIA_PRIMA",
     "cantidad": "2.5",
 }
 VENTA = {"producto_id": 1, "cantidad": "4"}
@@ -72,8 +71,8 @@ def main():
     probar("Cantidad cero", {"cantidad": "0"}, False, "mayor que cero")
     probar("Cantidad negativa", {"cantidad": "-2"}, False, "mayor que cero")
     probar("Cantidad con letras", {"cantidad": "dos"}, False, "debe ser un numero")
-    probar("Medio frasco", {"cantidad": "1.5"}, False, "numero entero de frasco")
-    probar("Mas de lo que hay", {"cantidad": "6"}, False, "solo hay 5 frasco")
+    probar("Media pieza", {"cantidad": "1.5"}, False, "numero entero de pza")
+    probar("Mas de lo que hay", {"cantidad": "6"}, False, "solo hay 5 pza")
     probar("Mas kilos de los que hay", {"producto_id": 2, "cantidad": "1.751"}, False, "solo hay 1.75 kg")
     probar("Distribuidor inexistente", {"distribuidor_id": 99}, False, "Revisa el distribuidor")
 
