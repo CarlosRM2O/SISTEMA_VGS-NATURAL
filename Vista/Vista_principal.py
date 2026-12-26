@@ -4,6 +4,7 @@ from tkinter import ttk
 from Vista.Vista_ajuste import VistaAjuste
 from Vista.Vista_distribuidor import VistaDistribuidor
 from Vista.Vista_entrada import VistaEntrada, mostrar_error
+from Vista.Vista_historial import VistaHistorial
 from Vista.Vista_pin import VistaConfiguracionPin, VistaPin
 from Vista.Vista_salida import VistaSalida
 
@@ -121,6 +122,8 @@ class VistaPrincipal(ttk.Frame):
                 self.vistas[clave] = VistaAjuste(self.area_contenido)
             elif clave == "distribuidores":
                 self.vistas[clave] = VistaDistribuidor(self.area_contenido)
+            elif clave == "historial":
+                self.vistas[clave] = VistaHistorial(self.area_contenido)
             elif clave == "configuracion":
                 self.vistas[clave] = VistaConfiguracionPin(self.area_contenido)
             else:
@@ -138,6 +141,8 @@ class VistaPrincipal(ttk.Frame):
             vista.actualizar_productos()
         elif clave == "distribuidores":
             vista.actualizar_lista()
+        elif clave == "historial":
+            vista.actualizar_vista()
         vista.grid(row=0, column=0, sticky="nsew")
         self.seccion_activa = clave
 
