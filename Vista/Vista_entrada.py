@@ -86,9 +86,10 @@ class VistaEntrada(ttk.Frame):
         marco.columnconfigure(1, weight=1)
         self.crear_campo(marco, 0, "Cantidad de entrada *", "cantidad")
         self.crear_campo(marco, 1, "Costo por unidad ($) *", "costo")
-        self.crear_campo(marco, 2, "Lote", "lote")
-        self.crear_campo(marco, 3, "Caducidad (DD/MM/AAAA)", "fecha_caducidad")
-        self.crear_campo(marco, 4, "Notas", "motivo_notas")
+        self.crear_campo(marco, 2, "Quién ingresa la entrada *", "responsable")
+        self.crear_campo(marco, 3, "Lote", "lote")
+        self.crear_campo(marco, 4, "Caducidad (DD/MM/AAAA)", "fecha_caducidad")
+        self.crear_campo(marco, 5, "Notas", "motivo_notas")
 
     def crear_pie(self):
         """Crea el mensaje de resultado y los botones."""
@@ -225,6 +226,7 @@ class VentanaHistorial(tk.Toplevel):
         ("Cantidad", 110),
         ("Costo por unidad", 120),
         ("Total", 110),
+        ("Registrado por", 130),
     )
 
     def __init__(self, padre):

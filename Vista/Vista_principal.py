@@ -154,8 +154,8 @@ class Aplicacion:
     def __init__(self):
         self.ventana = tk.Tk()
         self.ventana.title("VGS-NATURAL - Sistema de Inventario")
-        self.ventana.geometry("880x580")
-        self.ventana.minsize(780, 520)
+        self.ventana.geometry("880x620")
+        self.ventana.minsize(780, 600)
         self.ventana.report_callback_exception = mostrar_error
         self.vista_actual = None
 

@@ -6,7 +6,7 @@ from Modelo.database import conector
 CONSULTA_ENTRADAS = (
     "SELECT m.folio, m.fecha_hora, p.sku, p.nombre, p.contenido_neto, p.unidad_medida, "
     "m.cantidad_mil, m.costo_unitario_cent, m.stock_anterior_mil, m.stock_resultante_mil, "
-    "m.lote, m.fecha_caducidad, m.motivo_notas "
+    "m.lote, m.fecha_caducidad, m.motivo_notas, m.responsable "
     "FROM movimientos AS m JOIN productos AS p ON p.id = m.producto_id "
     "WHERE m.tipo_movimiento = 'ENTRADA' "
 )
@@ -66,18 +66,19 @@ def insertar_entrada(conexion, producto_id, entrada):
     cursor = conexion.execute(
         "INSERT INTO movimientos (tipo_movimiento, producto_id, cantidad_mil, "
         "costo_unitario_cent, stock_anterior_mil, stock_resultante_mil, "
-        "lote, fecha_caducidad, motivo_notas) "
-        "VALUES ('ENTRADA', ?, ?, ?, ?, ?, ?, ?, ?)",
+        "lote, fecha_caducidad, motivo_notas, responsable) "
+        "VALUES ('ENTRADA', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             producto_id,
             entrada["cantidad_mil"],
             entrada["costo_unitario_cent"],
             stock_anterior,
             stock_resultante,
-            # get() devuelve None si falta el dato, porque estos tres son opcionales.
+            # get() devuelve None si falta el dato, porque estos datos son opcionales aqui.
             entrada.get("lote"),
             entrada.get("fecha_caducidad"),
             entrada.get("motivo_notas"),
+            entrada.get("responsable"),
         ),
     )
     return cursor.lastrowid

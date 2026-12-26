@@ -26,6 +26,7 @@ PROTEINA = {
     "unidad_contenido": "kg",
     "cantidad": "10",
     "costo": "150.50",
+    "responsable": "Carlos",
 }
 RESTA = {
     "producto_id": 1,
@@ -43,7 +44,7 @@ SUMA = RESTA | {
 def main():
     assert procesar_entrada(PROTEINA)["folio"] == 1
     assert procesar_ajuste(RESTA)["folio"] == 2
-    assert procesar_salida({"producto_id": 1, "cantidad": "3"})["folio"] == 3
+    assert procesar_salida({"producto_id": 1, "cantidad": "3", "responsable": "Leo"})["folio"] == 3
     assert procesar_ajuste(SUMA)["folio"] == 4
 
     comprobante = dict(preparar_comprobante_ajuste(2))

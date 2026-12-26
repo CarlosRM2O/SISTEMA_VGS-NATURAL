@@ -20,6 +20,7 @@ CACAO = {
     "unidad_contenido": "kg",
     "cantidad": "10.5",
     "costo": "1500.50",
+    "responsable": "Carlos",
     "lote": "L-01",
     "fecha_caducidad": "31/12/2027",
 }
@@ -27,7 +28,7 @@ CACAO = {
 
 def main():
     assert procesar_entrada(CACAO)["exito"]
-    assert procesar_entrada({"producto_id": 1, "cantidad": "0.333", "costo": "0.05"})["exito"]
+    assert procesar_entrada(CACAO | {"producto_id": 1, "cantidad": "0.333", "costo": "0.05", "lote": ""})["exito"]
 
     comprobante = dict(preparar_comprobante(1))
     for etiqueta, valor in comprobante.items():

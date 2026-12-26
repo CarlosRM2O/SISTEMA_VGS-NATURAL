@@ -22,6 +22,7 @@ PROTEINA = {
     "unidad_contenido": "kg",
     "cantidad": "10",
     "costo": "150.50",
+    "responsable": "Carlos",
 }
 CACAO = PROTEINA | {
     "sku": "MP-1",

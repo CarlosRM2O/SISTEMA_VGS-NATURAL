@@ -163,6 +163,7 @@ CREATE TABLE IF NOT EXISTS movimientos (
     fecha_caducidad      TEXT,
     motivo_notas         TEXT,
     corte_id             INTEGER REFERENCES cortes(id),
+    responsable          TEXT,
     CHECK (tipo_movimiento <> 'ENTRADA' OR costo_unitario_cent IS NOT NULL),
     CHECK (tipo_movimiento NOT LIKE 'AJUSTE%' OR length(trim(coalesce(motivo_notas, ''))) > 0)
 ) STRICT;
@@ -187,6 +188,7 @@ Las salidas y los ajustes seguirán el mismo flujo.
 
 - El stock solo cambia junto con un movimiento, en la misma transacción.
 - Cada salida guarda el costo promedio del stock que había en ese momento. Los ajustes también lo guardan, así que no lo alteran; si el stock está en cero, usan el último costo conocido.
+- Cada entrada y cada salida guarda en `responsable` el nombre de quien la registró. Es obligatorio en la ventana; en los movimientos anteriores a este campo queda vacío.
 - Un movimiento guardado no se edita ni se borra. Los errores se corrigen con un ajuste y su motivo.
 - Una salida es siempre una venta. Se rechaza si supera el stock disponible.
 - Todo valor llega al SQL como parámetro (`?`), nunca unido al texto de la consulta.
@@ -198,7 +200,7 @@ Las salidas y los ajustes seguirán el mismo flujo.
 - PyInstaller genera la aplicación con Python incluido. La computadora de la fábrica no necesita Python ni XAMPP.
 - La aplicación se genera en Windows, porque PyInstaller no crea ejecutables para otro sistema operativo.
 - La base se guarda fuera de la carpeta del programa, en `%LOCALAPPDATA%\VGS-NATURAL\inventario.db`. Así, reinstalar la aplicación no borra los datos.
-- En cada arranque la aplicación ejecuta `esquema.sql`, que crea las tablas que falten y no toca las existentes.
+- En cada arranque la aplicación ejecuta `esquema.sql`, que crea las tablas que falten y no toca las existentes. Después, `agregar_columnas_nuevas()` agrega las columnas que falten a una base creada con una versión anterior, sin borrar datos.
 - PyInstaller debe incluir `Modelo/esquema.sql`, porque no agrega solo los archivos que no son de Python.
 - Los respaldos usan la función `backup()` de `sqlite3`, que copia la base de forma segura aunque esté abierta.
 

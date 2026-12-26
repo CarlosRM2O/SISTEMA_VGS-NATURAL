@@ -25,6 +25,7 @@ PROTEINA = {
     "unidad_contenido": "kg",
     "cantidad": "10",
     "costo": "150.50",
+    "responsable": "Carlos",
 }
 
 
@@ -38,8 +39,9 @@ def main():
     conexion.close()
 
     venta = {"producto_id": 1, "cantidad": "4", "distribuidor_id": 1, "motivo_notas": "Pedido 7"}
+    venta["responsable"] = "Leo"
     assert procesar_salida(venta)["folio"] == 2
-    assert procesar_salida({"producto_id": 1, "cantidad": "1"})["folio"] == 3
+    assert procesar_salida({"producto_id": 1, "cantidad": "1", "responsable": "Leo"})["folio"] == 3
 
     comprobante = dict(preparar_comprobante_salida(2))
     for etiqueta, valor in comprobante.items():
