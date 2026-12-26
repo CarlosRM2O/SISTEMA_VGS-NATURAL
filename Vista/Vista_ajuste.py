@@ -1,8 +1,14 @@
 import tkinter as tk
 from tkinter import ttk
 
-from Controlador.Controlador_ajuste import TIPOS_AJUSTE, procesar_ajuste
+from Controlador.Controlador_ajuste import (
+    TIPOS_AJUSTE,
+    listar_ajustes,
+    preparar_comprobante_ajuste,
+    procesar_ajuste,
+)
 from Controlador.Controlador_entrada import listar_productos
+from Vista.Vista_entrada import VentanaComprobante, VentanaHistorial
 
 
 class VistaAjuste(ttk.Frame):
@@ -53,11 +59,15 @@ class VistaAjuste(ttk.Frame):
         return opciones
 
     def crear_pie(self):
-        """Crea el mensaje de resultado y el boton."""
+        """Crea el mensaje de resultado y los botones."""
         self.mensaje = ttk.Label(self, wraplength=440)
         self.mensaje.grid(row=1, column=0, sticky="w")
-        self.boton = ttk.Button(self, text="Registrar ajuste", command=self.registrar)
-        self.boton.grid(row=2, column=0, sticky="e", pady=(12, 0))
+        marco = ttk.Frame(self)
+        marco.grid(row=2, column=0, sticky="e", pady=(12, 0))
+        self.boton_historial = ttk.Button(marco, text="Ver historial", command=self.abrir_historial)
+        self.boton_historial.pack(side="left", padx=(0, 8))
+        self.boton = ttk.Button(marco, text="Registrar ajuste", command=self.registrar)
+        self.boton.pack(side="left")
 
     def actualizar_productos(self):
         """Vuelve a pedir los productos, sin perder el que estaba elegido."""
@@ -90,3 +100,35 @@ class VistaAjuste(ttk.Frame):
             self.actualizar_productos()
         color = "#1b7f3b" if resultado["exito"] else "#b3261e"
         self.mensaje.config(text=resultado["mensaje"], foreground=color)
+        if resultado["exito"]:
+            VentanaComprobanteAjuste(self, resultado["folio"])
+
+    def abrir_historial(self):
+        VentanaHistorialAjustes(self)
+
+
+class VentanaComprobanteAjuste(VentanaComprobante):
+    """Comprobante de un ajuste. Hereda la ventana de entradas y cambia los datos."""
+
+    TITULO = "Comprobante de ajuste"
+
+    def obtener_lineas(self, folio):
+        return preparar_comprobante_ajuste(folio)
+
+
+class VentanaHistorialAjustes(VentanaHistorial):
+    """Lista todos los ajustes. No permite editarlos ni borrarlos."""
+
+    TITULO = "Historial de ajustes"
+    COMPROBANTE = VentanaComprobanteAjuste
+    COLUMNAS = (
+        ("Folio", 60),
+        ("Fecha y hora", 130),
+        ("Producto", 220),
+        ("Ajuste", 100),
+        ("Stock actualizado", 120),
+        ("Motivo", 260),
+    )
+
+    def obtener_filas(self):
+        return listar_ajustes()
