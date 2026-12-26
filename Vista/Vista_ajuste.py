@@ -126,7 +126,7 @@ class VentanaHistorialAjustes(VentanaHistorial):
         ("Fecha y hora", 130),
         ("Producto", 220),
         ("Ajuste", 100),
-        ("Stock actualizado", 120),
+        ("Stock actualizado", 140),
         ("Motivo", 260),
     )
 
